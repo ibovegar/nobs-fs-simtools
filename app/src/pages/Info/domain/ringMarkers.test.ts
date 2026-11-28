@@ -4,6 +4,7 @@ import {
   airportMarker,
   approachLines,
   bearingDeg,
+  courseText,
   distanceText,
 } from './ringMarkers'
 import type { RunwayShape } from './runwayDiagram'
@@ -21,6 +22,15 @@ describe('bearingDeg', () => {
   })
 })
 
+describe('courseText', () => {
+  it('reads magnetic when the variation is known (east is subtracted), else true', () => {
+    expect(courseText(10, 3)).toBe('007°')
+    expect(courseText(10, -3)).toBe('013°')
+    expect(courseText(2, 5)).toBe('357°')
+    expect(courseText(10, undefined)).toBe('010°')
+  })
+})
+
 describe('distanceText', () => {
   it('shows a decimal close in, whole miles further out', () => {
     expect(distanceText(4.24)).toBe('4.2 nm')
@@ -33,7 +43,7 @@ describe('airportMarker', () => {
     const marker = airportMarker(SOUTH, ENBR)
     expect(marker?.kind).toBe('airport')
     expect(marker?.bearingDeg).toBeCloseTo(0, 0)
-    expect(marker?.lines).toEqual(['ENBR', '20 nm'])
+    expect(marker?.lines).toEqual(['ENBR', '360°', '20 nm'])
   })
 
   it('is missing without a position, an airport, or when at the airport', () => {
@@ -49,7 +59,7 @@ describe('aircraftMarker', () => {
     expect(marker?.kind).toBe('aircraft')
     expect(marker?.bearingDeg).toBeCloseTo(180, 0)
     expect(marker?.headingDeg).toBe(10)
-    expect(marker?.lines).toEqual(['20 nm'])
+    expect(marker?.lines).toEqual(['360°', '20 nm'])
   })
 })
 

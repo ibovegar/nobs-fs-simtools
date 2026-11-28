@@ -8,10 +8,13 @@ import {
   type ApproachLine,
   aircraftMarker,
   approachLines,
+  bearingText,
   type MarkedAirport,
   type RingMarker,
 } from './ringMarkers'
 import { type RunwayInput, type RunwayShape, runwayDiagram } from './runwayDiagram'
+
+export { bearingText }
 
 /** Below this the wind is calm: no direction to show. */
 export const CALM_KT = 1
@@ -68,12 +71,6 @@ export function windStrength(kt: number): number {
 }
 
 const known = (v: number | undefined): v is number => v !== undefined && Number.isFinite(v)
-
-/** A bearing as a pilot reads it: three digits, north as 360 ('360°', not '000°'). */
-export function bearingText(deg: number): string {
-  const whole = Math.round(((deg % 360) + 360) % 360)
-  return `${String(whole === 0 ? 360 : whole).padStart(3, '0')}°`
-}
 
 const NO_WIND: WindText = { direction: '—', speed: undefined }
 const CALM: WindText = { direction: 'Calm', speed: undefined }

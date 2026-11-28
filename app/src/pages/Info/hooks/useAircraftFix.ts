@@ -6,6 +6,7 @@ const FIX_SIM_VARS = {
   lon: { name: 'PLANE LONGITUDE', unit: 'degrees' },
   headingDeg: { name: 'PLANE HEADING DEGREES TRUE', unit: 'degrees' },
   altitudeFt: { name: 'PLANE ALTITUDE', unit: 'feet' },
+  magVarDeg: { name: 'MAGVAR', unit: 'degrees' },
 }
 
 /**

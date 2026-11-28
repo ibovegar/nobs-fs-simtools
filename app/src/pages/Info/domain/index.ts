@@ -37,6 +37,7 @@ export {
   airportMarker,
   approachLines,
   bearingDeg,
+  courseText,
   distanceText,
   type LatLon,
   MARKER_MIN_NM,

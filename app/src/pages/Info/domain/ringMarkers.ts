@@ -17,6 +17,8 @@ export interface AircraftFix {
   headingDeg: number | undefined
   /** Above sea level (for the slant distance to an airport). */
   altitudeFt?: number | undefined
+  /** Magnetic variation here, degrees east (true − variation = magnetic). */
+  magVarDeg?: number | undefined
 }
 
 /** An airport with a position (the wind card's picked airport). */
@@ -31,7 +33,11 @@ export interface RingMarker {
   bearingDeg: number
   /** The aircraft's heading (the aircraft marker only, when known). */
   headingDeg: number | undefined
-  /** Its label, one or two lines: ['ENBR', '23 nm'], ['23 nm']. */
+  /**
+   * Its label, a line each: ['ENBR', '045°', '23 nm'] for the airport, ['045°', '23 nm'] for
+   * the aircraft. The degrees are always the course to fly to the airport, magnetic as on
+   * the heading bug (true when the sim gives no variation).
+   */
   lines: readonly string[]
 }
 
@@ -63,6 +69,17 @@ export function bearingDeg(from: LatLon, to: LatLon): number {
   return (((Math.atan2(y, x) / RAD) % 360) + 360) % 360
 }
 
+/** A bearing as a pilot reads it: three digits, north as 360 ('360°', not '000°'). */
+export function bearingText(deg: number): string {
+  const whole = Math.round(((deg % 360) + 360) % 360)
+  return `${String(whole === 0 ? 360 : whole).padStart(3, '0')}°`
+}
+
+/** The course to fly as the heading bug reads it: magnetic when the variation is known. */
+export function courseText(trueDeg: number, magVarDeg: number | undefined): string {
+  return bearingText(known(magVarDeg) ? trueDeg - magVarDeg : trueDeg)
+}
+
 /** A distance as the marker shows it: '4.2 nm' under 10 nm, else '23 nm'. */
 export function distanceText(nm: number): string {
   return nm < 10 ? `${nm.toFixed(1)} nm` : `${Math.round(nm)} nm`
@@ -83,11 +100,12 @@ export function airportMarker(
   if (!at || !airport) return undefined
   const nm = distanceNm(at, airport)
   if (nm < MARKER_MIN_NM) return undefined
+  const course = bearingDeg(at, airport)
   return {
     kind: 'airport',
-    bearingDeg: bearingDeg(at, airport),
+    bearingDeg: course,
     headingDeg: undefined,
-    lines: [airport.ident, distanceText(nm)],
+    lines: [airport.ident, courseText(course, aircraft.magVarDeg), distanceText(nm)],
   }
 }
 
@@ -104,7 +122,9 @@ export function aircraftMarker(
     kind: 'aircraft',
     bearingDeg: bearingDeg(airport, at),
     headingDeg: known(aircraft.headingDeg) ? aircraft.headingDeg : undefined,
-    lines: [distanceText(nm)],
+    // The course from the aircraft to the airport (not this bearing's reciprocal: great
+    // circles), as on the airport marker.
+    lines: [courseText(bearingDeg(at, airport), aircraft.magVarDeg), distanceText(nm)],
   }
 }
 
