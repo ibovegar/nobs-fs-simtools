@@ -15,6 +15,8 @@ export interface Aircraft {
   match: RegExp
   /** Climb, cruise, descent and approach figures; without them, pages use generic ones. */
   performance?: AircraftPerformance
+  /** The Info tab leaves out its aircraft card (name and speeds) for this aircraft. */
+  hideInfoCard?: boolean
 }
 
 const LB = 1 / 2.204_622_6
@@ -234,35 +236,11 @@ const B737_600_PERFORMANCE: AircraftPerformance = {
  * internal fuel 4,700 kg. The manual gives no landing weight: 125 KIAS (the middle of that
  * band) is taken at 12,000 kg, a normally loaded landing weight (empty + reserve fuel +
  * pilot, gun and missiles): an estimate. No touchdown speed is given apart from the
- * approach band and the 16° AOA.
- *
- * The manual gives no climb, cruise or descent speeds (no VNAV; cruise speed is "for
- * reference only"). ESTIMATES, typical fast-jet figures (its only hint: an autothrottle
- * example at 490 kt): climb at 350 KIAS, then Mach 0.85 from about FL270 (the KIAS for M0.85
- * in the standard atmosphere: 325 at FL300, 291 at FL350, 259 at FL400, 205 at FL500); cruise
- * M0.85 ≈ 490 KTAS at FL350; descent at 300 KIAS, 250 below 10,000 ft, about 3,000 fpm
- * (≈ a 3° path at the true airspeed high up).
+ * approach band and the 16° AOA. No climb, cruise or descent speeds are published (no
+ * VNAV; cruise speed is "for reference only"), so there are none here, and the Info tab
+ * doesn't show its aircraft card for the Rafale (`hideInfoCard`).
  */
 const RAFALE_C_PERFORMANCE: AircraftPerformance = {
-  climb: {
-    speedKias: 350,
-    schedule: [
-      { upToFt: 27_000, speedKias: 350 },
-      { upToFt: 30_000, speedKias: 325 },
-      { upToFt: 35_000, speedKias: 291 },
-      { upToFt: 40_000, speedKias: 259 },
-      { upToFt: 50_000, speedKias: 205 },
-    ],
-  },
-  cruise: { speedKtas: 490 },
-  descent: {
-    speedKias: 300,
-    rateFpm: 3000,
-    schedule: [
-      { upToFt: 10_000, speedKias: 250 },
-      { upToFt: 50_000, speedKias: 300 },
-    ],
-  },
   approach: { speedKias: 125, atWeightKg: 12_000 },
 }
 
@@ -278,6 +256,7 @@ export const AIRCRAFT: readonly Aircraft[] = [
     shortName: 'Rafale C',
     match: /\brafale\b|\bRFAL\b/i,
     performance: RAFALE_C_PERFORMANCE,
+    hideInfoCard: true,
   },
   {
     // Also Black Square's Caravan Professional.

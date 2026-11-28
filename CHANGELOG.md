@@ -10,9 +10,8 @@ All notable changes to this project are documented here. The format is based on
 
 - **Info › Nav display**: the course to fly to the airport (magnetic, as on the heading bug) next to
   the airport or aircraft marker on the ring.
-- **AzurPoly Rafale C**: recognised, with its approach speed and estimated climb, cruise and
-  descent speeds on the Info tab (also used to plan the flight), and its takeoff speeds
-  (130 kt clean, 155 kt heavy) on the Planning tab.
+- **AzurPoly Rafale C**: recognised, with its takeoff speeds (130 kt clean, 155 kt heavy) on
+  the Planning tab. The Info tab leaves out the aircraft card for it.
 
 ### Changed
 

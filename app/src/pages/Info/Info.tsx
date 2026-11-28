@@ -14,12 +14,16 @@ export function Info() {
   const { callsign, setCallsign } = useInfo()
   const { aircraft, title, speeds } = useAircraftSpeeds()
   const pressure = usePressure()
+  // Left out for an aircraft without speeds to show (the Rafale).
+  const aircraftCard = !aircraft?.hideInfoCard && (
+    <AircraftCard aircraftName={aircraft?.name} simTitle={title} speeds={speeds} />
+  )
 
   return (
     <Container maxWidth={false}>
       <Stack>
         <CallsignCard callsign={callsign} onChange={setCallsign} />
-        <AircraftCard aircraftName={aircraft?.name} simTitle={title} speeds={speeds} />
+        {aircraftCard}
         <WindPanel />
         <PressureCard pressure={pressure} />
       </Stack>
