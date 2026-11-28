@@ -132,6 +132,7 @@ types in [`types.ts`](../app/src/pages/Planning/domain/types.ts).
 | Dash 8-400 (Q400) | Majestic MJC8 Q400 takeoff speeds card (full grid, minimums, wet V1) | advice |
 | Boeing 737-400 | Two published flaps 5 points, flaps 15 by ratio, 737-700 OAT/altitude corrections | CG approximation |
 | Boeing 737-600 | 737-700 FCOM-style table (same wing), with its OAT/altitude corrections | CG approximation |
+| Dassault Rafale C (AzurPoly) | AzurPoly manual: VR 130 kt clean, 155 kt heavy; no flaps. 50 ft speed and runway **estimated** | advice (automatic) |
 
 The 737 trim is a straight line through a few published CG → units points, not Boeing's
 table: the FMC's TAKEOFF REF page (PMDG) gives the exact value.

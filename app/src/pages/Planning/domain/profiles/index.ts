@@ -7,6 +7,7 @@ import { caravan208B } from './caravan208B'
 import { dash8_100, dash8_200, dash8_300 } from './dash8Classic'
 import { dash8Q400 } from './dash8Q400'
 import { kingAir350 } from './kingAir350'
+import { rafaleC } from './rafaleC'
 import { tbm850 } from './tbm850'
 
 export const AIRCRAFT_PROFILES: readonly AircraftProfile[] = [
@@ -19,6 +20,7 @@ export const AIRCRAFT_PROFILES: readonly AircraftProfile[] = [
   dash8Q400,
   boeing737_400,
   boeing737_600,
+  rafaleC,
 ]
 
 /** The takeoff data for an aircraft id, if the Planning page has any. */
@@ -35,5 +37,6 @@ export {
   dash8_300,
   dash8Q400,
   kingAir350,
+  rafaleC,
   tbm850,
 }

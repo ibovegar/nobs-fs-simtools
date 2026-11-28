@@ -8,6 +8,8 @@ describe('detectAircraft', () => {
     ['Cessna Grand Caravan 208B EX', 'c208b'],
     ['Black Square Caravan Professional', 'c208b'],
     ['Black Square TBM 850', 'tbm-850'],
+    ['AzurPoly Rafale C', 'rafale-c'],
+    ['Dassault Rafale C F3-R 4-GS', 'rafale-c'],
     ['Socata TBM850 N850TB', 'tbm-850'],
     ['Beechcraft King Air 350i', 'kingair-350'],
     ['Dash 8 Q400 Wideroe', 'dash8-q400'],
@@ -26,6 +28,7 @@ describe('detectAircraft', () => {
     ['TT:ATCCOM.AC_MODEL_B350.0.text', 'kingair-350'],
     ['TT:ATCCOM.AC_MODEL_C208.0.text', 'c208b'],
     ['TT:ATCCOM.AC_MODEL_TBM8.0.text', 'tbm-850'],
+    ['TT:ATCCOM.AC_MODEL_RFAL.0.text', 'rafale-c'],
     // Black Square's TBM 850 reports a plain "850".
     ['850', 'tbm-850'],
   ])('recognises the sim ATC MODEL key %s → %s', (atcModel, id) => {

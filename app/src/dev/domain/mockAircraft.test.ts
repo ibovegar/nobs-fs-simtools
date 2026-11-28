@@ -6,6 +6,7 @@ describe('mock aircraft', () => {
   it.each([
     ['bksq-caravan', 'c208b'],
     ['bksq-tbm850', 'tbm-850'],
+    ['rafale-c', 'rafale-c'],
     ['kingair-350', 'kingair-350'],
     ['q400', 'dash8-q400'],
     ['b737-600', 'b737-600'],

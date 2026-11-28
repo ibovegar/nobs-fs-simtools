@@ -36,6 +36,15 @@ export const MOCK_AIRCRAFT = [
     flapHandleIndex: 1,
   },
   {
+    id: 'rafale-c',
+    label: 'Rafale C',
+    title: 'AzurPoly Rafale C',
+    atcModel: 'TT:ATCCOM.AC_MODEL_RFAL.0.text',
+    totalWeightLb: 15_000 * 2.204_622_6,
+    cgPercentMac: 25,
+    flapHandleIndex: 0,
+  },
+  {
     id: 'kingair-350',
     label: 'King Air 350',
     title: 'Beechcraft King Air 350i',

@@ -8,6 +8,7 @@ import {
   dash8_100,
   dash8Q400,
   kingAir350,
+  rafaleC,
 } from './profiles'
 import {
   densityRatio,
@@ -178,6 +179,14 @@ describe('Caravan 208B', () => {
       weightKg: 8300 / LB_PER_KG,
     })
     expect(s).toEqual({ v1: undefined, vr: 67, v2: 80 })
+  })
+})
+
+describe('Rafale C', () => {
+  it("reproduces AzurPoly's takeoff speeds: 130 kt clean, 155 kt heavy", () => {
+    const none = flap(rafaleC, 'none')
+    expect(takeoffSpeeds(rafaleC, none, { ...STD, weightKg: 14_500 }).vr).toBe(130)
+    expect(takeoffSpeeds(rafaleC, none, { ...STD, weightKg: 24_500 }).vr).toBe(155)
   })
 })
 

@@ -10,6 +10,8 @@ All notable changes to this project are documented here. The format is based on
 
 - **Info › Nav display**: the course to fly to the airport (magnetic, as on the heading bug) next to
   the airport or aircraft marker on the ring.
+- **AzurPoly Rafale C**: recognised, with its approach speed on the Info tab and its takeoff
+  speeds (130 kt clean, 155 kt heavy) on the Planning tab.
 
 ### Changed
 

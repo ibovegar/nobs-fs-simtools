@@ -228,10 +228,31 @@ const B737_600_PERFORMANCE: AircraftPerformance = {
 }
 
 /**
+ * Dassault Rafale C (AzurPoly, MSFS 2024), AzurPoly manual / docs.azurpoly.com/rafale
+ * (revision 8, 18/11/2026): "For a normally loaded aircraft, fly the final approach between
+ * 120 and 130 kts", touching down at the 16° AOA the HUD brackets show; empty 9,350 kg,
+ * internal fuel 4,700 kg. The manual gives no landing weight: 125 KIAS (the middle of that
+ * band) is taken at 12,000 kg, a normally loaded landing weight (empty + reserve fuel +
+ * pilot, gun and missiles): an estimate. It gives no climb, cruise or descent speeds (no
+ * VNAV; cruise speed is "for reference only"), so the profile uses generic ones.
+ */
+const RAFALE_C_PERFORMANCE: AircraftPerformance = {
+  approach: { speedKias: 125, atWeightKg: 12_000 },
+}
+
+/**
  * Detection tries these in order against the sim's TITLE and ATC MODEL, so put more
  * specific patterns first.
  */
 export const AIRCRAFT: readonly Aircraft[] = [
+  {
+    // AzurPoly's Rafale C (F3-R). RFAL is the Rafale's ICAO type.
+    id: 'rafale-c',
+    name: 'Dassault Rafale C',
+    shortName: 'Rafale C',
+    match: /\brafale\b|\bRFAL\b/i,
+    performance: RAFALE_C_PERFORMANCE,
+  },
   {
     // Also Black Square's Caravan Professional.
     id: 'c208b',
