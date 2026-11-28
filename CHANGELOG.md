@@ -11,6 +11,10 @@ All notable changes to this project are documented here. The format is based on
 - **Info › Wind**: the course to fly to the airport (magnetic, as on the heading bug) next to
   the airport or aircraft marker on the ring.
 
+### Changed
+
+- **Info**: the wind card now comes before the barometric pressure.
+
 ## [0.11.2] - 2026-11-28
 
 ### Added
