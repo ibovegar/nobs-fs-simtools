@@ -101,7 +101,7 @@ export function WindCard(props: WindCardProps) {
   )
 
   return (
-    <Card title="Wind">
+    <Card title="Nav display">
       <Stack gap={3}>
         <Stack direction="row" align="center" gap={2}>
           <Button variant="soft" selected={aircraftSelected} onClick={onShowAircraft}>
