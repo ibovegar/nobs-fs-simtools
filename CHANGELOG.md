@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-11-28
+
 ### Added
 
 - **Info › Nav display**: the course to fly to the airport (magnetic, as on the heading bug) next to
