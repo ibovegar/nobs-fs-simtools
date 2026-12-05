@@ -37,9 +37,22 @@
   color: var(--text-mid);
 }
 
+/* The longest runway, between the name and the distance; columns line up row to row. */
+.runway {
+  flex-shrink: 0;
+  min-width: calc(64px * var(--ui-scale));
+  margin-left: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  color: var(--text-mid);
+  text-align: right;
+}
+
 .distance {
   flex-shrink: 0;
+  min-width: calc(44px * var(--ui-scale));
   margin-left: var(--sp-2);
+  text-align: right;
   font-family: var(--font-mono);
   font-size: var(--font-size-sm);
   color: var(--text-dim);

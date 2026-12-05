@@ -99,6 +99,13 @@
   fill: var(--green);
 }
 
+/* A runway's length, written along it: quieter than its numbers. */
+.runwayLength {
+  font-family: var(--font-mono);
+  font-size: calc(10px * var(--text-scale));
+  fill: var(--text-mid);
+}
+
 /* An airport before its runways are loaded. */
 .airport {
   fill: none;

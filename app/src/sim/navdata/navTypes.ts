@@ -145,6 +145,8 @@ export interface NavAirport extends NavFacility {
 export interface NavAirportSummary extends NavFacility {
   /** The airport's name, translated; '' when the sim has none. */
   name: string
+  /** Its longest runway, metres; undefined when the sim gave no runways. */
+  longestRunwayM?: number | undefined
 }
 
 /**

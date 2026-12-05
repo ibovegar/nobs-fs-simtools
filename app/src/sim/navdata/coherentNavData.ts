@@ -32,6 +32,15 @@ import type {
 
 /** Airport data to load: approaches | departures | arrivals | runways (SDK flags). */
 const AIRPORT_DATA_FLAGS = 1 | 2 | 4 | 64
+/** A summary: the runways only (for the longest runway's length). */
+const SUMMARY_DATA_FLAGS = 64
+
+/** The longest of an airport's runways, metres; undefined without runways. */
+function longestRunwayM(runways: readonly { length?: number }[] | undefined) {
+  let longest = 0
+  for (const r of runways ?? []) longest = Math.max(longest, r.length ?? 0)
+  return longest > 0 ? longest : undefined
+}
 
 const LOAD_CALLS: Record<string, string> = {
   A: 'LOAD_AIRPORT_FROM_STRUCT',
@@ -353,7 +362,13 @@ function buildCoherentNavData(): NavData {
     return undefined
   }
 
-  const onFacility = (received: NavFacility & { loadedDataFlags?: number; name?: string }) => {
+  const onFacility = (
+    received: NavFacility & {
+      loadedDataFlags?: number
+      name?: string
+      runways?: readonly { length?: number }[]
+    },
+  ) => {
     const icao = facilityIcao(received)
     if (!icao) return
     // An airport with its procedures answers a full load and a summary; one without them
@@ -363,22 +378,19 @@ function buildCoherentNavData(): NavData {
       (received.loadedDataFlags & AIRPORT_DATA_FLAGS) === AIRPORT_DATA_FLAGS
     const kinds: LoadKind[] =
       icao.type !== 'A' ? ['full'] : withProcedures ? ['full', 'summary'] : ['summary']
+    const summary: NavAirportSummary = {
+      icaoStruct: icao,
+      lat: received.lat,
+      lon: received.lon,
+      name: translateSimText(String(received.name ?? '')),
+      longestRunwayM: longestRunwayM(received.runways),
+    }
     let answered = false
     for (const kind of kinds) {
       const key = findPending(kind, icao)
       if (!key) continue
       answered = true
-      settle(
-        key,
-        kind === 'summary'
-          ? ({
-              icaoStruct: icao,
-              lat: received.lat,
-              lon: received.lon,
-              name: translateSimText(String(received.name ?? '')),
-            } satisfies NavAirportSummary)
-          : received,
-      )
+      settle(key, kind === 'summary' ? summary : received)
     }
     if (!answered) logLine(`facility answer not asked for: ${describeIcao(icao)}`)
   }
@@ -434,8 +446,9 @@ function buildCoherentNavData(): NavData {
         ident: String(icao.ident ?? ''),
       }
       logLine(`calling ${call} ${JSON.stringify(struct)}`)
-      // A summary loads the airport without extra data (SDK AirportFacilityDataFlags.Minimal).
-      const flags = kind === 'summary' ? 0 : AIRPORT_DATA_FLAGS
+      // A summary loads the airport with its runways only (SDK AirportFacilityDataFlags
+      // Minimal | Runways): no procedures.
+      const flags = kind === 'summary' ? SUMMARY_DATA_FLAGS : AIRPORT_DATA_FLAGS
       const found =
         icao.type === 'A'
           ? await bound.listener.call(call, struct, flags)

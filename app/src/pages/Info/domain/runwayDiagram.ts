@@ -27,6 +27,17 @@ export interface RunwayEndLabel {
   planned: boolean
 }
 
+/** The runway's length, written along it on one side, upright. */
+export interface RunwayLengthLabel {
+  /** '3,600 m'. */
+  text: string
+  /** The text's centre, px from the compass centre (y down). */
+  x: number
+  y: number
+  /** The text's rotation, degrees clockwise: along the runway, never upside down. */
+  angleDeg: number
+}
+
 export interface RunwayShape {
   key: string
   /** The runway's two ends, px from the compass centre (y down). */
@@ -35,12 +46,17 @@ export interface RunwayShape {
   x2: number
   y2: number
   labels: readonly [RunwayEndLabel, RunwayEndLabel]
+  length: RunwayLengthLabel
 }
 
 const DESIGNATOR_LETTERS = ['', 'L', 'R', 'C', 'W', 'A', 'B']
 const RAD = Math.PI / 180
 /** Labels sit this far past a runway's end, px. */
 const LABEL_GAP_PX = 12
+/** The length's text centre sits this far beside the runway's centreline, px. */
+const LENGTH_GAP_PX = 11
+/** Where along a runway its length may go (0 one end, 1 the other): the middle first. */
+const LENGTH_SPOTS = [0.5, 0.35, 0.65, 0.25, 0.75]
 /** Below this the wind picks no runway. */
 const MIN_HEADWIND_KT = 1
 /** Ends within this of the most headwind are as good (parallel runways). */
@@ -54,6 +70,63 @@ function endNames(runway: RunwayInput): [string, string] {
     `${a.trim()}${letter(runway.designatorCharPrimary)}`,
     `${b.trim()}${letter(runway.designatorCharSecondary)}`,
   ]
+}
+
+/** 3600 → '3,600 m' (the sim's browser has no reliable toLocaleString). */
+export function lengthText(metres: number): string {
+  return `${String(Math.round(metres)).replace(/\B(?=(\d{3})+(?!\d))/g, ',')} m`
+}
+
+interface Segment {
+  x1: number
+  y1: number
+  x2: number
+  y2: number
+}
+
+/** The distance from a point to a segment, px. */
+function distanceToSegment(x: number, y: number, s: Segment): number {
+  const dx = s.x2 - s.x1
+  const dy = s.y2 - s.y1
+  const len2 = dx * dx + dy * dy
+  const t = len2 > 0 ? Math.max(0, Math.min(1, ((x - s.x1) * dx + (y - s.y1) * dy) / len2)) : 0
+  return Math.hypot(x - (s.x1 + t * dx), y - (s.y1 + t * dy))
+}
+
+/**
+ * Where a runway's length goes: beside it, on the side away from the middle of the layout
+ * (outside a parallel pair), at the spot along it furthest from the other runways (clear
+ * of a crossing one). Turned along the runway, kept upright.
+ */
+function lengthLabel(
+  runway: Segment,
+  others: readonly Segment[],
+  metres: number,
+): RunwayLengthLabel {
+  const { x1, y1, x2, y2 } = runway
+  const len = Math.hypot(x2 - x1, y2 - y1) || 1
+  const ux = (x2 - x1) / len
+  const uy = (y2 - y1) / len
+  // The side away from the layout's middle; a runway through it takes the (-uy, ux) side.
+  const midX = (x1 + x2) / 2
+  const midY = (y1 + y2) / 2
+  const outward = -uy * midX + ux * midY
+  const sides = Math.abs(outward) > 1 ? [Math.sign(outward), -Math.sign(outward)] : [1, -1]
+  let best = { x: midX, y: midY, clearance: -1 }
+  for (const t of LENGTH_SPOTS) {
+    for (const side of sides) {
+      const x = x1 + (x2 - x1) * t - uy * side * LENGTH_GAP_PX
+      const y = y1 + (y2 - y1) * t + ux * side * LENGTH_GAP_PX
+      // A spot is as good as the closest other runway is far (capped: far enough is enough).
+      let clearance = LENGTH_GAP_PX * 3
+      for (const o of others) clearance = Math.min(clearance, distanceToSegment(x, y, o))
+      if (clearance > best.clearance + 0.5) best = { x, y, clearance }
+    }
+  }
+  let angleDeg = (Math.atan2(uy, ux) * 180) / Math.PI
+  if (angleDeg > 90) angleDeg -= 180
+  if (angleDeg <= -90) angleDeg += 180
+  return { text: lengthText(metres), x: best.x, y: best.y, angleDeg }
 }
 
 /**
@@ -125,9 +198,16 @@ export function runwayDiagram(
     return most >= MIN_HEADWIND_KT && headwind >= most - SAME_HEADWIND_KT
   }
 
+  const segments = ends.map(({ start, end }) => {
+    const a = px(start)
+    const b = px(end)
+    return { x1: a.x, y1: a.y, x2: b.x, y2: b.y }
+  })
+
   return ends.map(({ r, start, end }, i) => {
     const a = px(start)
     const b = px(end)
+    const others = segments.filter((_, j) => j !== i)
     const length = Math.hypot(b.x - a.x, b.y - a.y) || 1
     const ux = (b.x - a.x) / length
     const uy = (b.y - a.y) / length
@@ -154,6 +234,7 @@ export function runwayDiagram(
           planned: secondary === planned,
         },
       ],
+      length: lengthLabel({ x1: a.x, y1: a.y, x2: b.x, y2: b.y }, others, r.length),
     }
   })
 }

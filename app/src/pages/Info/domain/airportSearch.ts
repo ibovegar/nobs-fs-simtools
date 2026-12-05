@@ -1,6 +1,8 @@
 // The wind card's airport field: suggestions from the airports near the aircraft (by code
 // or name) and from the sim's search by code. Pure.
 
+import { lengthText } from './runwayDiagram'
+
 export interface AirportCandidate {
   ident: string
   /** '' when the sim has no name. */
@@ -9,6 +11,8 @@ export interface AirportCandidate {
   lon: number
   /** The flight plan's runway end here ('19R'), when it came from the flight plan. */
   runway?: string
+  /** Its longest runway, metres, when the sim gave it. */
+  longestRunwayM?: number | undefined
 }
 
 export interface AirportSuggestion {
@@ -17,6 +21,8 @@ export interface AirportSuggestion {
   name: string
   /** '12 nm' from the aircraft; undefined without its position. */
   distanceText: string | undefined
+  /** '2,990 m': its longest runway; undefined when not known. */
+  runwayText: string | undefined
   airport: AirportCandidate
 }
 
@@ -103,6 +109,7 @@ export function airportSuggestions(
     ident: airport.ident,
     name: airport.name,
     distanceText: from ? `${Math.round(distanceNm(from, airport))} nm` : undefined,
+    runwayText: airport.longestRunwayM ? lengthText(airport.longestRunwayM) : undefined,
     airport,
   }))
 }

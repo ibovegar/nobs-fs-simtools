@@ -1,32 +1,26 @@
-import { Container, Stack } from '@nobs/ui'
-import { AircraftCard, CallsignCard, PressureCard } from './components'
-import { WindPanel } from './containers'
-import { useAircraftSpeeds, useInfo, usePressure } from './hooks'
+import { Container, PageHeader, SegmentedControl } from '@nobs/ui'
+import { AircraftPanel, WindPanel } from './containers'
+import { useInfoTab } from './hooks'
+
+const TABS = [
+  { value: 'aircraft', label: 'Aircraft' },
+  { value: 'airport', label: 'Airport' },
+] as const
 
 /**
- * Info page: what the pilot enters once and wants to keep, starting with the callsign
- * (saved in the sim's storage, so it is still there after closing the sim), and the
- * aircraft loaded in the sim (which SimTools' per-aircraft data follows) with its speeds
- * to fly, the wind (WindPanel: the aircraft's or an airport's) and the barometric
- * pressure (QNH) where it is.
+ * Info page, as two tabs (the open one is remembered): Aircraft (AircraftPanel: callsign,
+ * the sim's aircraft and its speeds, QNH) and Airport (WindPanel: the nav display, with
+ * the aircraft's or a picked airport's wind). Only the open tab reads the sim.
  */
 export function Info() {
-  const { callsign, setCallsign } = useInfo()
-  const { aircraft, title, speeds } = useAircraftSpeeds()
-  const pressure = usePressure()
-  // Left out for an aircraft without speeds to show (the Rafale).
-  const aircraftCard = !aircraft?.hideInfoCard && (
-    <AircraftCard aircraftName={aircraft?.name} simTitle={title} speeds={speeds} />
-  )
+  const [tab, setTab] = useInfoTab()
 
   return (
     <Container maxWidth={false}>
-      <Stack>
-        <CallsignCard callsign={callsign} onChange={setCallsign} />
-        {aircraftCard}
-        <WindPanel />
-        <PressureCard pressure={pressure} />
-      </Stack>
+      <PageHeader>
+        <SegmentedControl label="Info tab" options={TABS} value={tab} onChange={setTab} size="sm" />
+      </PageHeader>
+      {tab === 'airport' ? <WindPanel /> : <AircraftPanel />}
     </Container>
   )
 }

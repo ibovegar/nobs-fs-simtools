@@ -56,7 +56,7 @@ interface SuggestionRowProps {
   onSelect: (suggestion: AirportSuggestion) => void
 }
 
-/** One airport to tap: its code, its name, and how far it is. */
+/** One airport to tap: its code, its name, its longest runway, and how far it is. */
 function SuggestionRow(props: SuggestionRowProps) {
   const { suggestion, onSelect } = props
 
@@ -64,6 +64,7 @@ function SuggestionRow(props: SuggestionRowProps) {
     <button type="button" className={styles.row} onClick={() => onSelect(suggestion)}>
       <span className={styles.ident}>{suggestion.ident}</span>
       <span className={styles.name}>{suggestion.name}</span>
+      <span className={styles.runway}>{suggestion.runwayText}</span>
       <span className={styles.distance}>{suggestion.distanceText}</span>
     </button>
   )

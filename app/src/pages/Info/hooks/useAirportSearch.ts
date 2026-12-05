@@ -31,7 +31,8 @@ async function loadCandidates(
   loaded.forEach((summary, i) => {
     const ident = icaos[i]?.ident
     if (summary && ident) {
-      candidates.push({ ident, name: summary.name, lat: summary.lat, lon: summary.lon })
+      const { name, lat, lon, longestRunwayM } = summary
+      candidates.push({ ident, name, lat, lon, longestRunwayM })
     }
   })
   return candidates

@@ -132,10 +132,11 @@ App.tsx             tab shell: renders a tab per page and remembers the active o
                     panel is closed
 pages/
   pageRegistry.ts   the list of pages (tabs) in order
-  Info/             Info.tsx: what the pilot enters once and keeps (the callsign), and
-                    the aircraft loaded in the sim (~/aircraft), the QNH, the wind
+  Info/             Info.tsx: two tabs (useInfoTab, remembered). Aircraft: what the pilot
+                    enters once and keeps (the callsign), the aircraft loaded in the sim
+                    (~/aircraft), the QNH. Airport: the nav display (wind)
                     + infoIcon (the tab's "i" icon: Lineicons has none)
-    hooks/          useInfo (saved at once, survives closing the sim), useAircraftSpeeds
+    hooks/          useInfo (saved at once, survives closing the sim), useInfoTab, useAircraftSpeeds
                     (the sim's aircraft + its speeds; approach from the live weight)
                     usePressure (the sea-level pressure, polled every 2 s), useWind (wind +
                     true heading, 2 Hz while shown), useWindSource (aircraft or a picked
@@ -143,7 +144,8 @@ pages/
                     useAirportData (its runways + elevation, loaded once),
                     useAircraftFix (position, altitude, heading: 1 Hz while an airport is picked),
                     useAirportSearch (nearest airports on opening + the sim's code search)
-    containers/     WindPanel: the wind card's state (source, airport dropdown)
+    containers/     AircraftPanel (the Aircraft tab), WindPanel: the wind card's state
+                    (source, airport dropdown)
     components/     CallsignCard (alphanumeric Keypad), AircraftCard (the sim's aircraft
                     and its climb / cruise / descent / approach speeds),
                     PressureCard (QNH in hPa and inHg), WindCard (Aircraft button + airport
@@ -155,7 +157,7 @@ pages/
                     (QNH in hPa / inHg), wind (the graphic + readouts for the aircraft or a
                     METAR), airportSearch (suggestions: ranking, names
                     typed without Æ/Ø/Å, distances), runwayDiagram (runways to scale
-                    in the compass, the end with the most headwind)
+                    in the compass, their lengths beside them, the end with the most headwind)
   Notes/            Notes.tsx
     hooks/          useInkPages, useNotesMode
     containers/     InkPad, AtcPad, TextPad: the three note modes

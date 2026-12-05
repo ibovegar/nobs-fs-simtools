@@ -76,6 +76,7 @@ export class MockNavData implements NavData {
               lat: airport.lat,
               lon: airport.lon,
               name: airport.name,
+              longestRunwayM: Math.max(...airport.runways.map((r) => r[2])),
             }
           : null
       },

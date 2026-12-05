@@ -79,6 +79,7 @@ function runway(best: [boolean, boolean], planned: [boolean, boolean] = [false, 
     x2: 0,
     y2: 40,
     labels: [label('18', 0), label('36', 1)],
+    length: { text: '2,000 m', x: 11, y: 0, angleDeg: 90 },
   }
   return shape
 }

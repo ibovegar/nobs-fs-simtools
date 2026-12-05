@@ -30,6 +30,8 @@ const ARROW_TIP_R = RING_R + 5
 const ARROW_HEAD = 10
 /** Down from a label's centre to its baseline (the sim's browser may not centre text). */
 const BASELINE = 4
+/** The same for a runway's length, in its smaller font. */
+const LENGTH_BASELINE = 3.5
 
 /** A short tick on the ring every 30°. */
 const TICKS = Array.from({ length: 12 }, (_, i) => {
@@ -255,17 +257,26 @@ const labelClass = (label: RunwayShape['labels'][number]) =>
   label.best ? 'runwayBest' : label.planned ? 'runwayLabelPlanned' : 'runwayLabel'
 
 /**
- * A white runway seen from above, with its centre line and the number at each end (the
- * flight plan's in yellow, the one into the wind in green).
+ * A white runway seen from above, with its centre line, its length written beside it, and
+ * the number at each end (the flight plan's in yellow, the one into the wind in green).
  */
 function Runway(props: RunwayProps) {
   const { runway } = props
-  const { x1, y1, x2, y2, labels } = runway
+  const { x1, y1, x2, y2, labels, length } = runway
 
   return (
     <g>
       <line className={styles.runway} x1={x1} y1={y1} x2={x2} y2={y2} />
       <line className={styles.centreLine} x1={x1} y1={y1} x2={x2} y2={y2} />
+      <text
+        className={styles.runwayLength}
+        x={length.x}
+        y={length.y + LENGTH_BASELINE}
+        textAnchor="middle"
+        transform={`rotate(${length.angleDeg} ${length.x} ${length.y})`}
+      >
+        {length.text}
+      </text>
       {labels.map((l) => (
         <text
           key={l.text}

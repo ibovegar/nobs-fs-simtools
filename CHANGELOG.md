@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+
+- **Info › Airport**: each runway's length (in metres) written beside it on the airport
+  picture, and each airport's longest runway in the airport list.
+
+### Changed
+
+- **Info**: split into two tabs, Aircraft (callsign, aircraft, QNH) and Airport (the nav
+  display). The open tab is remembered.
+
 ## [0.12.0] - 2026-11-28
 
 ### Added

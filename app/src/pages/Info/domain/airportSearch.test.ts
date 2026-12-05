@@ -49,6 +49,14 @@ describe('airportSuggestions', () => {
     expect(airportSuggestions('OSLO', [ENGM], [], HERE, ENBR).map((a) => a.ident)).toEqual(['ENGM'])
   })
 
+  it('gives the longest runway when the sim told it', () => {
+    const s = airportSuggestions('', [{ ...ENGM, longestRunwayM: 3600 }, ENKJ], [], HERE)
+    expect(s.map((a) => [a.ident, a.runwayText])).toEqual([
+      ['ENKJ', undefined],
+      ['ENGM', '3,600 m'],
+    ])
+  })
+
   it('has no distances without the aircraft position', () => {
     expect(airportSuggestions('', [ENGM], [], undefined)[0]?.distanceText).toBeUndefined()
   })
