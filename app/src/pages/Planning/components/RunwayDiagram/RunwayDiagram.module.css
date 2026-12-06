@@ -20,18 +20,18 @@
 }
 
 .marking {
-  fill: var(--bar-text-bright);
+  fill: var(--text-bright);
 }
 
 .centreline {
-  stroke: var(--bar-text-bright);
+  stroke: var(--text-bright);
   stroke-width: 2;
   stroke-dasharray: 10 8;
   stroke-opacity: 0.8;
 }
 
 .number {
-  fill: var(--bar-text-bright);
+  fill: var(--text-bright);
   font-family: var(--font-mono);
   font-size: calc(15px * var(--text-scale));
   font-weight: 700;
@@ -39,7 +39,7 @@
 
 .aircraft {
   fill: var(--accent);
-  stroke: var(--bar-text-bright);
+  stroke: var(--text-bright);
   stroke-width: 1;
 }
 

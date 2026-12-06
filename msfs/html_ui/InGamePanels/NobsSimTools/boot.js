@@ -33,7 +33,7 @@
       box.id = 'nobs-boot-report'
       box.style.cssText =
         'margin:0;padding:16px;white-space:pre-wrap;font:14px/1.4 Consolas,monospace;' +
-        'color:#f4c5c2;background:#171f24;width:100%;height:100%;overflow:auto;'
+        'color:#ff8a7a;background:#0a090f;width:100%;height:100%;overflow:auto;'
       root.appendChild(box)
     }
     box.textContent = text

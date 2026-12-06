@@ -6,6 +6,23 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-06
+
+### Added
+
+- **Settings › Colour theme**: pick the colours of SimTools from round swatches: Plum (the
+  default), Navy, Taupe or Brown.
+
+### Changed
+
+- **New look**: deep plum-navy with a pink accent, underlined tabs and a soft glow behind each
+  page's main results. The Airport compass glows like a radar with a yellow wind arrow, and the
+  flight plan profile is a thin white line over a soft shaded area.
+
+### Removed
+
+- The light theme: every colour theme is dark.
+
 ## [0.13.0] - 2026-12-05
 
 ### Added

@@ -6,7 +6,8 @@ import { createMemoryStorage } from '~/storage'
 import { mockDescentStart, storedTodReference } from './mockDescentStart'
 
 // The hooks barrel imports the UI toolkit (icons, CSS); the planning doesn't use it.
-vi.mock('@nobs/ui', () => ({}))
+// The toolkit's components don't load here; the settings defaults only need the default theme.
+vi.mock('@nobs/ui', () => ({ DEFAULT_THEME: 'plum' }))
 
 const route = mockRoute(INITIAL_MOCK_FLIGHT.routeId)
 if (!route) throw new Error('no mock route')

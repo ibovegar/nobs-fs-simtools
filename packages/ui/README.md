@@ -1,7 +1,8 @@
 # @nobs/ui
 
-The Nobs FS UI toolkit: the nobs-fs-app look (sapphire accent, cool blue-grey surfaces, dark
-and light themes) as theme tokens and React components. It lives in this monorepo for now and
+The Nobs FS UI toolkit: one dark look (deep surfaces with hairlines, a pink accent, soft glows)
+in several colour themes (`plum`, `navy`, `taupe`, `brown`: `theme/themes.ts`) as theme tokens and
+React components. It lives in this monorepo for now and
 is set up to move to its own npm package.
 
 ## Usage
@@ -13,8 +14,8 @@ import {
   ThemeProvider, Typography,
 } from '@nobs/ui'
 
-<ThemeProvider mode="dark" density="compact">
-  <Card title="Appearance" hint="Pick a theme.">
+<ThemeProvider density="compact">
+  <Card title="Flight" hint="Save the plan.">
     <Stack direction="row" gap={2}>
       <Button variant="primary">Save</Button>
       <Button>Cancel</Button>
@@ -40,7 +41,7 @@ import {
 ```
 
 - **`ThemeProvider`** writes the CSS custom properties to `<html>`. It is controlled: the app
-  owns and persists `mode` (`light` | `dark` | `system`) and `density`. Pass `fonts={{ sans, mono }}`
+  owns and persists `theme` (a colour theme name), `density`, `scale` and `textScale`. Pass `fonts={{ sans, mono }}`
   when the host only provides specific fonts (e.g. MSFS: `"Roboto-Regular"`), or glyphs like
   "—" and "°" may render as boxes.
 - **No flexbox `gap`**: some hosts (MSFS) don't support it, so components space their children
@@ -53,8 +54,8 @@ import {
   `calc(11px * var(--text-scale))`, inside a scaled SVG); an SVG drawn in px reads `useTheme().scale` and draws in
   unscaled units under a `viewBox`.
 - **Tokens**: `--bg`, `--bg-card`, `--accent`, `--danger`, `--green`, `--warning`, `--text-*`,
-  `--border*`, `--sp-*` (4px scale), `--bar-*` (the header bar, dark in both themes),
-  `--scrollbar-w` (per density).
+  `--border*`, `--bg-raised` (raised controls), `--glow*` (instrument glows) / `--card-glow` (the corner glow of
+  highlighted cards), `--sp-*` (4px scale), `--scrollbar-w` (per density).
 
 ## Components
 
@@ -64,7 +65,7 @@ import {
 | `Container` | Outer frame for a screen: `maxWidth` `sm` / `md` / `lg` / `false`, plus `fill` to take the parent's height |
 | `Stack` | Flex layout on the spacing scale; `component` renders a `span` / `ul` instead of a `div` |
 | `Divider` | Hairline between groups (`orientation` `horizontal` / `vertical`); takes no space itself, the parent `Stack` spaces it |
-| `Typography` | Text in the type scale: `variant` `body` / `caption` / `label` (uppercase mono) / `inherit` (the surrounding size), `color` (`dim`, `mid`, `danger`, …), `mono`, `noWrap`, `component` |
+| `Typography` | Text in the type scale: `variant` `body` / `caption` / `label` (small uppercase) / `inherit` (the surrounding size), `color` (`dim`, `mid`, `danger`, …), `mono`, `noWrap`, `component` |
 | `ScrollArea` | Vertical scroll box with its own visible scrollbar (draggable thumb, click the track to page), for hosts that draw none (MSFS) and VR controllers without a wheel. Width from `--scrollbar-w`; the gutter is always reserved. `viewportClassName` styles the scrolling content box. `dragToScroll` lets the user drag the content itself (starts after 10px, swallows the click after a drag; inputs, canvases and `[data-no-drag-scroll]` opt out), `naturalScroll` (default `true`) sets its direction. `scrollbarGutter="auto"` reserves the gutter only while there is something to scroll (content takes the full width otherwise); `onScrollbarChange` reports when the scrollbar comes or goes |
 | `Section`, `Card` | Surfaces: labelled panel, and bordered group with title/hint/actions |
 | `HelpPopover` | A small "?" button (e.g. a `Readout`'s `labelAddon`) that opens a short explanation on tap; `size` `sm` / `md` / `lg` |

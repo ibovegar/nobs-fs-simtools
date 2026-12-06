@@ -1,9 +1,10 @@
-import { type ThemeFonts, type ThemeMode, ThemeProvider } from '@nobs/ui'
+import { DEFAULT_THEME, type ThemeFonts, type ThemeName, ThemeProvider, themes } from '@nobs/ui'
 import { createContext, type ReactNode, use } from 'react'
 import { usePersistentState } from '~/storage'
 
 export interface SimToolsSettings {
-  themeMode: ThemeMode
+  /** The colour theme (see the toolkit's themes.ts), picked in Settings. */
+  colorTheme: ThemeName
   /**
    * Size of everything (text, controls, spacing), in percent. High-resolution VR headsets
    * render the sim's UI small, so pilots enlarge it here.
@@ -22,7 +23,7 @@ export interface SimToolsSettings {
 
 // VR is the primary target, so default to the big, laser-friendly controls.
 export const DEFAULT_SETTINGS: SimToolsSettings = {
-  themeMode: 'dark',
+  colorTheme: DEFAULT_THEME,
   uiScale: 100,
   textScale: 100,
   activePage: 'notes',
@@ -60,11 +61,13 @@ export function SettingsProvider(props: SettingsProviderProps) {
   const settings: SimToolsSettings = { ...DEFAULT_SETTINGS, ...stored }
   const updateSettings = (patch: Partial<SimToolsSettings>) =>
     setSettings((prev) => ({ ...DEFAULT_SETTINGS, ...prev, ...patch }))
+  // A theme saved by a version that had one this version doesn't: the default.
+  const theme = themes[settings.colorTheme] ? settings.colorTheme : DEFAULT_THEME
 
   return (
     <SettingsContext value={{ settings, updateSettings }}>
       <ThemeProvider
-        mode={settings.themeMode}
+        theme={theme}
         density="comfort"
         scale={settings.uiScale / 100}
         textScale={settings.textScale / 100}

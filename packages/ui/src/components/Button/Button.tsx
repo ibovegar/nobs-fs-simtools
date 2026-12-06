@@ -7,8 +7,8 @@ export type ButtonVariant = 'primary' | 'secondary' | 'soft' | 'ghost' | 'danger
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /**
-   * primary = filled sapphire, secondary = outlined, soft = tinted sapphire (as a solid
-   * accent IconButton), ghost = borderless, danger = filled red
+   * primary = filled accent, secondary = outlined, soft = a raised dark button with an accent
+   * label (as a solid accent IconButton), ghost = borderless, danger = filled red
    */
   variant?: ButtonVariant
   /** `sm` is a compact 24px button for label rows and inline actions. */

@@ -52,7 +52,7 @@ export function DescentCalculator() {
   return (
     <Stack>
       <Sticky enabled={pinned} className={pinned ? styles.pinnedBand : undefined}>
-        <Section>
+        <Section glow>
           <SectionContent>
             <Readout
               size="lg"

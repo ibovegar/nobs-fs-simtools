@@ -5,11 +5,11 @@
   flex: 1 1 0;
 }
 
-/* The strip uses nobs-fs-app's header surface; tabs are its Sidebar items laid out
-   horizontally. */
+/* The header strip: square tabs filling it edge to edge (a hover fills a tab top to bottom),
+   a hairline under it, and the selected tab underlined on that hairline. */
 .list {
   display: flex;
-  padding: var(--sp-2);
+  border-bottom: 1px solid var(--border);
   background: var(--bg-darker);
   overflow-x: auto;
   flex-shrink: 0;
@@ -28,9 +28,8 @@
   min-height: var(--control-h);
   padding: 0 var(--sp-3);
   border: none;
-  border-radius: var(--radius);
   background: transparent;
-  color: var(--bar-text);
+  color: var(--text-mid);
   font-family: var(--font-sans);
   font-size: var(--font-size);
   cursor: pointer;
@@ -39,14 +38,12 @@
     color 0.15s ease;
 }
 
-.tab > *:not(:first-child) {
+.content > *:not(:first-child) {
   margin-left: var(--sp-2);
 }
 
-/* Icon only: a square of the tab's height, the other tabs share the rest. Positioned, so
-   the hidden label stays inside it. */
+/* Icon only: a square of the tab's height, the other tabs share the rest. */
 .iconOnly {
-  position: relative;
   flex: none;
   min-width: var(--control-h);
   padding: 0;
@@ -63,31 +60,26 @@
 }
 
 .tab:hover {
-  background: var(--bar-hover);
-  color: var(--bar-text-bright);
+  background: var(--bg-raised);
+  color: var(--text-bright);
 }
 
 .selected,
 .selected:hover {
-  background: var(--bar-selected);
-  color: var(--bar-accent);
+  background: transparent;
+  color: var(--text-bright);
 }
 
 /* Sizes (on the list, so every tab follows). `lg` is the base style above: the full
    control height for big VR targets. Relative to the density tokens, so Compact scales
    down too. */
-.md,
-.sm {
-  padding: var(--sp-1);
-}
-
 .md .tab {
   min-height: calc(var(--control-h) * 0.75);
   font-size: var(--font-size-sm);
 }
 
 /* Beats Icon's token size (higher specificity). */
-.md .tab > svg {
+.md .content > svg {
   width: calc(var(--icon-size) * 0.8);
   height: calc(var(--icon-size) * 0.8);
 }
@@ -98,15 +90,45 @@
   font-size: var(--font-size-sm);
 }
 
-.sm .tab > svg {
+.sm .content > svg {
   width: calc(var(--icon-size) * 0.7);
   height: calc(var(--icon-size) * 0.7);
+}
+
+/* The icon and label: the tab's full height but only as wide as they are, so the underline
+   below matches them and still sits on the strip's bottom edge. Positioned, so the hidden
+   label of an icon-only tab stays inside it. */
+.content {
+  position: relative;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  min-width: 0;
+}
+
+/* The selected tab's underline: the accent gradient (warm to pink) along the bottom of its
+   icon and label. An element, not a pseudo-element, which the sim's browser isn't known to
+   draw. Doubled up to beat the icon/label spacing rule. */
+.content > .underline {
+  position: absolute;
+  left: 0;
+  /* Runs a little past the label on the right. */
+  right: calc(-4px * var(--ui-scale));
+  bottom: 0;
+  height: calc(2px * var(--ui-scale));
+  margin-left: 0;
+  background: linear-gradient(90deg, var(--accent-warm), var(--accent-main));
 }
 
 .tabLabel {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* A little heavier, so the selected tab reads without a fill. */
+.selected .tabLabel {
+  font-weight: 500;
 }
 
 .panel {

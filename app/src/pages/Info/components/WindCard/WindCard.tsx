@@ -1,7 +1,6 @@
 import { Search1Outlined } from '@lineiconshq/free-icons'
 import { Button, Card, cx, Readout, ReadoutGroup, Stack, Switch, TextInput } from '@nobs/ui'
 import { useRef } from 'react'
-import { FieldButton } from '~/components'
 import type { AirportDistances, AirportSuggestion, WindView } from '~/pages/Info/domain'
 import { AirportPicker } from './AirportPicker'
 import styles from './WindCard.module.css'
@@ -18,8 +17,6 @@ interface WindCardProps {
   onHeadingUpChange: (headingUp: boolean) => void
   /** In the airport field: what is typed while picking, else the last airport (or ''). */
   fieldText: string
-  /** An airport has been picked before: the field shows it, with a search button. */
-  hasAirport: boolean
   /** The airport dropdown is open. */
   picking: boolean
   suggestions: readonly AirportSuggestion[]
@@ -27,7 +24,7 @@ interface WindCardProps {
   onShowAircraft: () => void
   /** The field was tapped: show its airport, or (none yet) open the dropdown. */
   onFieldTap: () => void
-  /** The search button in the field (shown once there is an airport): open the dropdown. */
+  /** The search button beside the field: open the dropdown. */
   onOpenPicker: () => void
   onFieldBlur: () => void
   onQueryChange: (query: string) => void
@@ -38,8 +35,8 @@ interface WindCardProps {
 /**
  * The wind as a graphic (WindCompass, its figures at the arrow), for the aircraft or an
  * airport, with the distances to the airport (GPS and DME) under it: the
- * Aircraft button, or the airport field (a tap shows the last airport again; its search
- * button, or the field while empty, opens a dropdown of nearby airports and matches for a
+ * Aircraft button, or the airport field (a tap shows the last airport again; the search
+ * button beside it, or the field while empty, opens a dropdown of nearby airports and matches for a
  * code or name typed on its keypad, docked at the bottom of the panel).
  */
 export function WindCard(props: WindCardProps) {
@@ -50,7 +47,6 @@ export function WindCard(props: WindCardProps) {
     headingUp,
     onHeadingUpChange,
     fieldText,
-    hasAirport,
     picking,
     suggestions,
     status,
@@ -65,11 +61,15 @@ export function WindCard(props: WindCardProps) {
   const fieldRef = useRef<HTMLInputElement>(null)
 
   const fieldClass = cx(!aircraftSelected && !picking && styles.fieldSelected)
-  // Once there is an airport, a button inside the field (as the TOD calculator's fill
-  // buttons) opens the dropdown to pick another. Kept while it's open: the field isn't
-  // rebuilt (and doesn't lose focus) mid-typing.
-  const searchButton = hasAirport && (
-    <FieldButton icon={Search1Outlined} label="Find another airport" onClick={onOpenPicker} />
+  // Beside the field, always there (the row doesn't change once an airport is picked):
+  // opens the dropdown to pick an airport.
+  const searchButton = (
+    <Button
+      variant="soft"
+      icon={Search1Outlined}
+      aria-label="Find an airport"
+      onClick={onOpenPicker}
+    />
   )
   // A switch in the graph's top-right corner: your heading at the top, the compass (or an
   // airport's runways, as seen from the cockpit) turning as you turn. Over the graph, so it
@@ -120,9 +120,9 @@ export function WindCard(props: WindCardProps) {
               onClick={onFieldTap}
               onBlur={onFieldBlur}
               onChange={(event) => onQueryChange(event.target.value)}
-              endAdornment={searchButton}
             />
           </Stack>
+          {searchButton}
         </Stack>
         {picker}
         <div className={styles.graph}>

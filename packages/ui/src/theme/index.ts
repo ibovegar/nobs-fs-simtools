@@ -1,16 +1,11 @@
-export {
-  applyCssVars,
-  buildCssVars,
-  type CssVarsOptions,
-  type ResolvedTheme,
-  type ThemeFonts,
-} from './cssVars'
-export { type Palette, palette } from './palette'
+export { applyCssVars, buildCssVars, type CssVarsOptions, type ThemeFonts } from './cssVars'
 export { type SpacingKey, type SpacingValue, spacing } from './spacing'
+export { ThemeProvider, useTheme } from './ThemeProvider'
 export {
-  supportsSystemTheme,
-  type ThemeMode,
-  ThemeProvider,
-  useTheme,
-} from './ThemeProvider'
-export { type Density, darkTokens, densityTokens, lightTokens, type ThemeTokens } from './tokens'
+  DEFAULT_THEME,
+  type Palette,
+  THEME_OPTIONS,
+  type ThemeName,
+  themes,
+} from './themes'
+export { type Density, densityTokens, type ThemeTokens, themeTokens } from './tokens'

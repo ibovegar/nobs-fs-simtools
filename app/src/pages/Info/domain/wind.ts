@@ -20,10 +20,10 @@ export { bearingText }
 export const CALM_KT = 1
 
 /** The runway diagram's radius in the graphic (px, unscaled): most of the compass ring. */
-export const RUNWAY_DIAGRAM_R = 66
+export const RUNWAY_DIAGRAM_R = 79
 
 /** The compass ring's radius in the graphic (px, unscaled). */
-export const COMPASS_RING_R = 92
+export const COMPASS_RING_R = 110
 
 /** A runway's extended centreline starts this far past its threshold: clear of its number. */
 const APPROACH_GAP_PX = 24

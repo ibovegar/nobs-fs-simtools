@@ -30,7 +30,7 @@ export function AircraftCard(props: AircraftCardProps) {
   const rows = speedReadoutRows(speeds)
 
   return (
-    <Card title={aircraftName}>
+    <Card title={aircraftName} glow>
       <Stack gap={3}>
         {rows.map((row) => (
           <ReadoutGroup key={row[0]?.key}>

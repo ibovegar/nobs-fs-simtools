@@ -1,4 +1,3 @@
-import { MoonHalfRight5Outlined, Sun1Outlined } from '@lineiconshq/free-icons'
 import {
   Badge,
   type BadgeTone,
@@ -10,16 +9,13 @@ import {
   type SegmentOption,
   Stack,
   Stepper,
-  type ThemeMode,
+  THEME_OPTIONS,
+  themes,
 } from '@nobs/ui'
-import { ResetButton } from '~/pages/Settings/components'
+import { ResetButton, ThemeSwatch } from '~/pages/Settings/components'
+import { themeSwatches } from '~/pages/Settings/domain'
 import { DEFAULT_SETTINGS, useSettings, useSim } from '~/providers'
 import type { SimSource } from '~/sim'
-
-const THEMES = [
-  { value: 'dark', label: 'Dark', icon: MoonHalfRight5Outlined },
-  { value: 'light', label: 'Light', icon: Sun1Outlined },
-] as const satisfies readonly SegmentOption<ThemeMode>[]
 
 /** UI scale range, percent: down to about the old Compact size on a monitor, up to 2.5× for
  * very high-resolution headsets. */
@@ -38,6 +34,9 @@ const SCROLL_DIRECTIONS = [
   { value: 'standard', label: 'Standard', hint: 'Like dragging the scrollbar' },
 ] as const satisfies readonly SegmentOption<ScrollDirection>[]
 
+/** One swatch per colour theme; the colours never change, so built once. */
+const SWATCHES = themeSwatches(THEME_OPTIONS, themes)
+
 const SOURCE_BADGE: Record<SimSource, { tone: BadgeTone; label: string }> = {
   sim: { tone: 'success', label: 'Connected to MSFS' },
   mock: { tone: 'accent', label: 'Dev harness (mock sim)' },
@@ -45,7 +44,7 @@ const SOURCE_BADGE: Record<SimSource, { tone: BadgeTone; label: string }> = {
 }
 
 /**
- * Settings page: theme, UI scale and text size, drag-to-scroll direction, plus version and
+ * Settings page: colour theme, UI scale and text size, drag-to-scroll direction, plus version and
  * sim connection status.
  */
 export function Settings() {
@@ -55,13 +54,20 @@ export function Settings() {
 
   return (
     <Container maxWidth={false}>
-      <Card title="Appearance" hint="Choose a colour theme for SimTools.">
-        <SegmentedControl
-          label="Theme"
-          options={THEMES}
-          value={settings.themeMode === 'light' ? 'light' : 'dark'}
-          onChange={(themeMode) => updateSettings({ themeMode })}
-        />
+      <Card
+        title="Colour theme"
+        hint="The colours of SimTools. The accent and highlights stay the same."
+      >
+        <Stack direction="row" gap={3} wrap>
+          {SWATCHES.map((swatch) => (
+            <ThemeSwatch
+              key={swatch.name}
+              swatch={swatch}
+              selected={swatch.name === settings.colorTheme}
+              onSelect={() => updateSettings({ colorTheme: swatch.name })}
+            />
+          ))}
+        </Stack>
       </Card>
 
       <Card

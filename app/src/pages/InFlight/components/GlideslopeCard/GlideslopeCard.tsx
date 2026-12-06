@@ -46,6 +46,7 @@ export function GlideslopeCard(props: GlideslopeCardProps) {
 
   return (
     <Section
+      glow
       label={`${degrees}° glideslope`}
       actions={
         badge ? (

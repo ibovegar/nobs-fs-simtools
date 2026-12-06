@@ -21,8 +21,8 @@ import { useSimKeyboardCapture } from '~/sim'
 
 /**
  * The wind card's state: whose wind is shown (the aircraft's, or a picked airport's METAR,
- * saved; the last airport stays in the field: a tap on it shows it again, its search
- * button picks another),
+ * saved; the last airport stays in the field: a tap on it shows it again, the search
+ * button beside it picks another),
  * and the airport dropdown while it's open. Only the wind shown is read from the
  * sim; the airport search runs only while the dropdown is open.
  */
@@ -57,7 +57,7 @@ export function WindPanel() {
   const rememberedAirport = airport ? airportLabel(airport) : ''
 
   // Always hand the sim its input back: the field may never have had focus (opened from
-  // its search button, typed on the keypad), so its blur can't be relied on.
+  // the search button, typed on the keypad), so its blur can't be relied on.
   const closePicker = () => {
     keyboardCapture.onBlur()
     setPicking(false)
@@ -70,7 +70,7 @@ export function WindPanel() {
     setPicking(true)
   }
   // A tap on the field: back to the last airport; without one, the dropdown to pick one.
-  // (Its search button opens the dropdown to pick another.)
+  // (The search button beside it opens the dropdown to pick another.)
   const tapField = () => {
     if (picking) return
     if (airport) showAirport(airport)
@@ -93,7 +93,6 @@ export function WindPanel() {
       headingUp={headingUp}
       onHeadingUpChange={setHeadingUp}
       fieldText={picking ? query : rememberedAirport}
-      hasAirport={airport !== null}
       picking={picking}
       suggestions={suggestions}
       status={status}

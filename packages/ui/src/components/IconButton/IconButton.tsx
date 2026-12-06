@@ -13,7 +13,7 @@ interface IconButtonProps extends Omit<ButtonProps, 'icon' | 'children' | 'varia
   /** Accessible name; also shown as the hover tooltip. */
   label: string
   variant?: IconButtonVariant
-  /** `neutral` follows the text colour; `accent` is the primary blue. */
+  /** `neutral` follows the text colour; `accent` is the pink accent. */
   color?: IconButtonColor
 }
 

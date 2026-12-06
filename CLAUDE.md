@@ -54,8 +54,9 @@ library. Style: single quotes, no semicolons, 2-space indent, 100 cols (`pnpm fo
 - **Never hardcode a colour.** Only use the design system's colour tokens (`var(--accent)`,
   `var(--text-dim)`, `var(--bg-card-hi)`…), in CSS and in TS alike: no hex, `rgb()`/`rgba()`
   or named colours. If no token fits (e.g. a stronger hover tint), add one to the toolkit
-  theme (`theme/palette.ts` / `theme/tokens.ts` + `cssVars.ts`, alpha variants derived
-  there like `--accent-dim`) and use that. Primary blue is `--accent`.
+  theme (a palette colour in `theme/themes.ts` for every colour theme, its role in
+  `theme/tokens.ts` + `cssVars.ts`, alpha variants derived there like `--accent-dim`) and use
+  that. All colour themes are dark (no light mode) and share the pink accent (`--accent`).
 - **Composition**: shells own surface + layout (`Card`, `Section`, `Stack`), content
   components don't. Compound components share state through context (`Tabs`/`Tab`/`TabPanel`,
   `Field` → `TextInput`/`Stepper` ids).
@@ -211,9 +212,11 @@ pages/
                     types, setup, format,
                     profiles/ (takeoff data per aircraft id, takeoffProfile(id);
                     docs/takeoff-profiles.md)
-  Settings/         Settings.tsx: theme, Size (UI scale + text size), drag
-                    direction. + resetIcon (Lineicons has no undo / reset)
-    components/     ResetButton ("reset to default" inside a Stepper)
+  Settings/         Settings.tsx: Colour theme (round swatches), Size (UI scale + text size),
+                    drag direction. + resetIcon (Lineicons has no undo / reset)
+    components/     ResetButton ("reset to default" inside a Stepper), ThemeSwatch (a colour
+                    theme as a round button painted in its colours)
+    domain/         themeSwatches (each theme's swatch colours)
 aircraft/           the aircraft SimTools recognises in the sim (no picker, anywhere):
                     catalogue.ts (AIRCRAFT: id, name, match on TITLE / ATC MODEL,
                     optional performance; detectAircraft), performance.ts (climb /
@@ -232,7 +235,7 @@ components/         views shared by 2+ pages: PageCrash (a crashed page's error 
                     Dock (docks its children, e.g. a Keypad, at the bottom of the panel over
                     the page, leaving room and keeping a field in view)
 providers/          every React context provider + its hook: StorageProvider (useStorage),
-                    SettingsProvider (useSettings: theme / UI scale / text size / active page /
+                    SettingsProvider (useSettings: colour theme / UI scale / text size / active page /
                     drag-scroll direction),
                     SimProvider (useSim: bridge + panel visibility), and AppProviders, which
                     nests them in dependency order: Storage → Settings (+ ThemeProvider) → Sim
@@ -339,7 +342,7 @@ must be fully usable with either, and without a physical keyboard:
   a one-tap fill button), with a manual fallback.
 - **Big hit targets** (the app always uses Comfort density); small controls (24px `size="sm"` buttons) only as
   secondary actions next to a label, never as the only way to do something important.
-- **Buttons are `variant="soft"`**: the tinted blue of the `Stepper`'s −/+. It's the
+- **Buttons are `variant="soft"`**: the raised dark button with a pink sign, like the `Stepper`'s −/+. It's the
   app's button: use it for every action (Change, Reload, Open calculator…). Exceptions:
   `primary` (filled) only for the one main action that closes something (a keypad's Done),
   `ghost` for quiet tool buttons (Notes' toolbar, trash / Clear all), and `selected`
@@ -356,5 +359,8 @@ must be fully usable with either, and without a physical keyboard:
   host app's job.
 - Public API = `packages/ui/src/index.ts` only.
 - Relative imports only; dependencies declared in `packages/ui/package.json`.
-- Tokens come from `theme/palette.ts` + `theme/tokens.ts` (ported from nobs-fs-app). New tokens
-  go there and in `cssVars.ts`.
+- Colours live in one file, `theme/themes.ts`: every colour theme as a full palette (its own
+  surfaces, lines, text greys and glows) plus the colours all share. `theme/tokens.ts` names each
+  colour's role, `cssVars.ts` builds the CSS custom properties for the theme in use. A new token
+  goes in all three; a new colour theme is one more palette in `themes.ts` (and in
+  `THEME_OPTIONS`).

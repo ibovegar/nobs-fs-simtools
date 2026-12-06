@@ -1,18 +1,28 @@
-import { palette as p } from './palette'
+import type { Palette } from './themes'
 
 /**
- * The semantic colour inputs a theme provides. Everything component CSS consumes
- * (via `var(--token)`) is derived from these, so a new theme is just a new token set.
- * Values mirror nobs-fs-app's dark and light themes.
+ * The semantic colours: what each palette colour is for. Everything component CSS consumes
+ * (via `var(--token)`) is derived from these in cssVars.ts, for the theme in use.
  */
 export interface ThemeTokens {
   bg: string
+  /** The header strip and the darkest wells (switch and segmented-control tracks). */
   bgDarker: string
   bgPanel: string
   bgCard: string
+  /** Raised controls: soft buttons, accent icon buttons, a hovered tab. */
+  bgRaised: string
+  /** A raised surface hovered or selected (also hover on quiet controls). */
   bgCardHi: string
+  /** Popovers (help tooltips): drawn as glass, see --popover-bg. */
+  bgPopover: string
   border: string
+  /** The outline of a card, section or disclosure: quieter than `border`. */
+  borderSubtle: string
   borderMid: string
+  /** A scrollbar thumb under the pointer, and while dragged. */
+  borderHover: string
+  borderActive: string
   textDim: string
   textMid: string
   text: string
@@ -20,58 +30,55 @@ export interface ThemeTokens {
   accent: string
   accentMain: string
   accentDark: string
+  /** The warm end of the accent gradient (the selected tab's underline). */
+  accentWarm: string
+  /** Text on filled accent / danger surfaces. */
+  onAccent: string
   danger: string
   dangerMain: string
   green: string
   warning: string
   yellow: string
+  /**
+   * The theme's glow colour: the corner a highlighted card's glow starts from (Card / Section
+   * `glow`), and the glow of instruments (the wind compass, the flight plan profile's fill).
+   */
+  cardGlow: string
+  /** The rim line of a glowing dial (the wind compass). */
+  glowRim: string
 }
 
-export const darkTokens: ThemeTokens = {
+/** The roles for a theme's palette. */
+export const themeTokens = (p: Palette): ThemeTokens => ({
   bg: p.background.default,
   bgDarker: p.background.darker,
   bgPanel: p.background.card,
   bgCard: p.background.card,
-  bgCardHi: p.action.selected,
-  border: p.background.default,
-  borderMid: p.grey[500],
-  textDim: p.grey.A100,
-  textMid: p.grey.A400,
-  text: p.grey.A700,
-  textBright: p.common.white,
-  accent: p.primary.light,
-  accentMain: p.primary.main,
-  accentDark: p.primary.dark,
-  danger: p.secondary.light,
-  dangerMain: p.secondary.main,
+  bgRaised: p.background.raised,
+  bgCardHi: p.background.raisedHover,
+  bgPopover: p.background.popover,
+  border: p.line.hairline,
+  borderSubtle: p.line.subtle,
+  borderMid: p.line.mid,
+  borderHover: p.line.midHover,
+  borderActive: p.line.midActive,
+  textDim: p.text.dim,
+  textMid: p.text.mid,
+  text: p.text.main,
+  textBright: p.text.bright,
+  accent: p.accent.light,
+  accentMain: p.accent.main,
+  accentDark: p.accent.dark,
+  accentWarm: p.accent.warm,
+  onAccent: p.text.bright,
+  danger: p.danger.light,
+  dangerMain: p.danger.main,
   green: p.status.success,
   warning: p.status.warning,
   yellow: p.status.yellow,
-}
-
-export const lightTokens: ThemeTokens = {
-  bg: '#F5F7FA',
-  // The header bar stays dark in light mode too, as in nobs-fs-app.
-  bgDarker: p.background.darker,
-  bgPanel: '#FFFFFF',
-  bgCard: '#FFFFFF',
-  bgCardHi: '#E8EDFF',
-  border: '#D7DDE5',
-  borderMid: '#B4BEC7',
-  textDim: '#6C7884',
-  textMid: '#49555F',
-  text: '#222C33',
-  textBright: '#10161A',
-  accent: p.primary.main,
-  accentMain: p.primary.main,
-  accentDark: p.primary.dark,
-  danger: p.secondary.main,
-  dangerMain: p.secondary.main,
-  green: p.status.success,
-  warning: '#B45309',
-  // Darker on white so it stays readable.
-  yellow: '#CA8A04',
-}
+  cardGlow: p.glow.card,
+  glowRim: p.glow.instrumentRim,
+})
 
 /**
  * Density scales the interactive sizes. `comfort` targets VR (big hit targets read at
@@ -91,7 +98,10 @@ export interface DensityTokens {
   /** Corner radius for small controls (e.g. 24px icon buttons), where `radius` reads round. */
   radiusSm: string
   iconSize: string
-  /** Width of ScrollArea's scrollbar (track and draggable thumb). */
+  /**
+   * Width of ScrollArea's scrollbar (track and draggable thumb). Slim: dragging the page
+   * scrolls it too, so the bar needn't be a big target.
+   */
   scrollbarWidth: string
 }
 
@@ -107,7 +117,7 @@ export const densityTokens: Record<Density, DensityTokens> = {
     radius: '10px',
     radiusSm: '5px',
     iconSize: '26px',
-    scrollbarWidth: '20px',
+    scrollbarWidth: '12px',
   },
   compact: {
     controlHeight: '36px',
@@ -120,6 +130,6 @@ export const densityTokens: Record<Density, DensityTokens> = {
     radius: '8px',
     radiusSm: '4px',
     iconSize: '18px',
-    scrollbarWidth: '12px',
+    scrollbarWidth: '10px',
   },
 }

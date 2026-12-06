@@ -21,9 +21,11 @@
   box-sizing: border-box;
   overflow: auto;
   padding: var(--sp-3);
-  border: 1px solid var(--border-mid);
-  border-radius: calc(6px * var(--ui-scale));
-  background: var(--bg-card-hi);
+  border: 1px solid var(--popover-rim);
+  border-top-color: var(--popover-rim-top);
+  border-radius: calc(8px * var(--ui-scale));
+  /* Glass without blur, see --popover-bg in the theme. */
+  background: linear-gradient(180deg, var(--popover-bg-top) 0%, var(--popover-bg) 100%);
   color: var(--text);
   font-family: var(--font-sans, inherit);
   font-size: var(--font-size-sm);

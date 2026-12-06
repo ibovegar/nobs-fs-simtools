@@ -17,7 +17,6 @@ Update this file as the in-sim checks confirm or rule things out.
 | Colour | No `color-mix()`; alpha variants computed in TS | `packages/ui/src/theme/cssVars.ts` |
 | Effects | No `backdrop-filter` | — |
 | Theme | CSS custom properties set from TS on `<html>` | `ThemeProvider` |
-| `matchMedia` | May be missing; guarded | `supportsSystemTheme()`. Settings offers dark/light only |
 | Pointer input | Pointer events, with a mouse-event fallback | `InkCanvas` |
 | Pass-through layers | `pointer-events: auto` inside an element with `pointer-events: none` doesn't make it clickable again (seen in the sim: a fix tooltip's button did nothing). Give a clickable part its own element outside any pass-through layer | `Popover` `interactive` (@nobs/ui) |
 | Resize | `ResizeObserver`, with a window `resize` fallback | `useElementSize` (@nobs/ui) |

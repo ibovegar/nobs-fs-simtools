@@ -10,11 +10,20 @@
   overflow: visible;
 }
 
-/* The compass: a quiet disc in the page colour (just darker than the card), hairline edge. */
-.disc {
+/* The compass: a disc in the page colour (just darker than the card), the glow colour laid
+   over it toward the rim, ending at the ring (a gradient with its strength per stop, see
+   WindCompass.tsx; no blur or filter), and a rim line. */
+.discBase {
   fill: var(--bg);
-  stroke: var(--border);
+}
+
+.disc {
+  stroke: var(--glow-rim);
   stroke-width: 1;
+}
+
+.glowStop {
+  stop-color: var(--card-glow);
 }
 
 .tick {
@@ -49,7 +58,7 @@
 /* The side the wind comes from, lit on the ring. */
 .sector {
   fill: none;
-  stroke: var(--accent);
+  stroke: var(--yellow);
   stroke-width: 2;
   stroke-linecap: round;
 }
@@ -83,7 +92,7 @@
 .runwayLabelPlanned,
 .runwayBest {
   font-family: var(--font-mono);
-  font-size: calc(14px * var(--text-scale));
+  font-size: calc(12px * var(--text-scale));
   font-weight: 700;
 }
 
@@ -113,27 +122,27 @@
   stroke-width: 3;
 }
 
-/* The wind: a bold accent arrow, with a halo in the card colour where it crosses a letter. */
+/* The wind: a yellow arrow (the aircraft's heading line's colour), with a halo in the card colour where it crosses a letter. */
 .arrowHalo {
   stroke: var(--bg-card);
-  stroke-width: 7;
+  stroke-width: 5;
   stroke-linecap: round;
 }
 
 .arrow {
-  stroke: var(--accent);
-  stroke-width: 3;
+  stroke: var(--yellow);
+  stroke-width: 2;
   stroke-linecap: round;
 }
 
 .arrowHead {
-  fill: var(--accent);
-  stroke: var(--accent);
-  stroke-width: 1.5;
+  fill: var(--yellow);
+  stroke: var(--yellow);
+  stroke-width: 1;
   stroke-linejoin: round;
 }
 
-/* The wind's figures beside the arrow: the direction in the wind's colour, the speed quieter. */
+/* The wind's figures beside the arrow: the direction in the wind's yellow, the speed quieter. */
 .windDirection,
 .windSpeed {
   font-family: var(--font-mono);
@@ -141,7 +150,7 @@
 }
 
 .windDirection {
-  fill: var(--accent);
+  fill: var(--yellow);
   font-size: calc(11px * var(--text-scale));
 }
 

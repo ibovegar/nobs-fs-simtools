@@ -1,0 +1,42 @@
+/* A bare button: the circle and its name, stacked. Wide enough for a VR laser. */
+.swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: var(--control-h-lg);
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-family: var(--font-sans);
+  cursor: pointer;
+}
+
+.swatch > *:not(:first-child) {
+  margin-top: var(--sp-1);
+}
+
+/* Around the circle, ringed in the accent when the theme is in use. */
+.ring {
+  display: flex;
+  padding: calc(3px * var(--ui-scale));
+  border: calc(2px * var(--ui-scale)) solid transparent;
+  border-radius: 50%;
+  transition: border-color 0.15s ease;
+}
+
+.swatch:hover .ring {
+  border-color: var(--border-mid);
+}
+
+.selected .ring,
+.selected:hover .ring {
+  border-color: var(--accent);
+}
+
+/* Painted in the theme's own colours (inline style: they aren't the theme in use). */
+.circle {
+  width: var(--control-h);
+  height: var(--control-h);
+  border: 1px solid transparent;
+  border-radius: 50%;
+}

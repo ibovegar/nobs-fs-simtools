@@ -98,8 +98,11 @@ export function Tab(props: TabProps) {
       className={cx(styles.tab, iconOnly && styles.iconOnly, selected && styles.selected)}
       onClick={() => onValueChange(value)}
     >
-      {icon && <Icon icon={icon} />}
-      <span className={iconOnly ? styles.hiddenLabel : styles.tabLabel}>{children}</span>
+      <span className={styles.content}>
+        {icon && <Icon icon={icon} />}
+        <span className={iconOnly ? styles.hiddenLabel : styles.tabLabel}>{children}</span>
+        {selected && <span className={styles.underline} aria-hidden />}
+      </span>
     </button>
   )
 }

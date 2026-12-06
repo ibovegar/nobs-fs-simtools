@@ -23,7 +23,7 @@ work in VR and on a monitor.
   - **Flight plan**: the sim's flight plan (EFB / World Map, SimBrief) as a climb / cruise /
     descent profile with TOC and TOD, the number that matters now (to TOC, to TOD, or the
     path deviation), and the waypoints with planned altitudes and procedure limits.
-- **Settings**: dark/light theme, UI scale and text size (for high-resolution VR headsets),
+- **Settings**: colour theme (Plum, Navy, Taupe, Brown), UI scale and text size (for high-resolution VR headsets),
   and drag-to-scroll direction.
 
 ## Install

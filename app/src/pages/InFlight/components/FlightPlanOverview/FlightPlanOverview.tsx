@@ -113,7 +113,7 @@ export function FlightPlanOverview(props: FlightPlanOverviewProps) {
     // then the big value), so switching tabs doesn't shift the answer. The route is the
     // label line; the status badge takes the calculator's pin corner.
     <>
-      <Section>
+      <Section glow>
         <SectionContent>
           <Results
             label={routeLabel}

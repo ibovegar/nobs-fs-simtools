@@ -42,7 +42,7 @@ export function CalculatorTodCard(props: CalculatorTodCardProps) {
   } = props
 
   return (
-    <Section>
+    <Section glow>
       <SectionContent>
         <Readout
           size="lg"

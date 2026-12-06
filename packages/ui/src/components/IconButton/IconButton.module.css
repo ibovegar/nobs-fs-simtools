@@ -13,8 +13,8 @@
 .accent {
   --tone: var(--accent);
   --tone-strong: var(--accent);
-  --tone-fill: var(--accent-hover);
-  --tone-fill-strong: var(--accent-hover-strong);
+  --tone-fill: var(--bg-raised);
+  --tone-fill-strong: var(--bg-card-hi);
   --tone-border: var(--accent);
 }
 

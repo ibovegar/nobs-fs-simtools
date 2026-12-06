@@ -1,4 +1,4 @@
-import { cx, useElementSize, useTheme } from '@nobs/ui'
+import { cx, easedFade, useElementSize, useTheme } from '@nobs/ui'
 import { type MouseEvent, useEffect, useRef, useState } from 'react'
 import {
   type AircraftOnRoute,
@@ -46,11 +46,25 @@ const RUNWAY_PX = 32
 /** Space kept between two fix names. */
 const NAME_GAP_PX = 2
 /** The fix names' font size at 100 % text size (as in the CSS). */
-const NAME_FONT_PX = 9
-/** Beside the drop line to the name. */
+const NAME_FONT_PX = 10
+/** From the fix's dot to the name. */
 const NAME_SIDE_PX = 8
 /** Around a fix's dot, the area that opens its tooltip: big enough for a VR laser. */
 const HIT_PX = 12
+
+/**
+ * The area under the path: dark at the top (the page colour, darker than the card), a deep
+ * blue glow (--glow-deep, bluer than the wind compass's) toward the ground, as the compass's glow
+ * builds toward its rim. Two layers, each a smooth one-colour fade (the dark one out, the
+ * glow one in, eased along many stops; no blur), so the blend has no band where one
+ * colour hands over to the other. The ids are fixed: there is one profile on screen.
+ */
+const AREA_DARK_GRADIENT = 'route-profile-area-dark'
+const AREA_GLOW_GRADIENT = 'route-profile-area-glow'
+/** Solid dark at the top, easing out to nothing at the ground. */
+const AREA_DARK_STOPS = easedFade(1, 0, 0.05, 1)
+/** Clear down to a third of the way, easing in toward the ground (kept faint). */
+const AREA_GLOW_STOPS = easedFade(0, 0.22, 0.3, 1)
 
 interface RouteProfileProps {
   profile: VerticalProfile
@@ -289,6 +303,28 @@ export function RouteProfile(props: RouteProfileProps) {
           className={svgClass}
           aria-hidden="true"
         >
+          <defs>
+            <linearGradient id={AREA_DARK_GRADIENT} x1={0} y1={0} x2={0} y2={1}>
+              {AREA_DARK_STOPS.map((s) => (
+                <stop
+                  key={s.offset}
+                  offset={s.offset}
+                  stopOpacity={s.opacity}
+                  className={styles.areaStopDark}
+                />
+              ))}
+            </linearGradient>
+            <linearGradient id={AREA_GLOW_GRADIENT} x1={0} y1={0} x2={0} y2={1}>
+              {AREA_GLOW_STOPS.map((s) => (
+                <stop
+                  key={s.offset}
+                  offset={s.offset}
+                  stopOpacity={s.opacity}
+                  className={styles.areaStop}
+                />
+              ))}
+            </linearGradient>
+          </defs>
           {altTicks.map((ft) => (
             <g key={ft}>
               <line
@@ -305,7 +341,8 @@ export function RouteProfile(props: RouteProfileProps) {
             </g>
           ))}
 
-          <polygon className={styles.area} points={area} />
+          <polygon points={area} fill={`url(#${AREA_DARK_GRADIENT})`} />
+          <polygon points={area} fill={`url(#${AREA_GLOW_GRADIENT})`} />
           <polyline className={styles.path} points={profilePoints} />
           <line
             className={styles.ground}
@@ -347,7 +384,6 @@ export function RouteProfile(props: RouteProfileProps) {
             )
             return (
               <g key={`${planned.waypoint.key}-${index}`}>
-                <line className={styles.drop} x1={wx} y1={wy} x2={wx} y2={groundY} />
                 {planned.waypoint.runway && (
                   <RunwayMarker x={wx} y={wy} departure={planned.waypoint.phase === 'departure'} />
                 )}

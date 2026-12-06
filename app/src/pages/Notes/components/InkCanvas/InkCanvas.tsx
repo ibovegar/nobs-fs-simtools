@@ -90,13 +90,13 @@ export function InkCanvas(props: InkCanvasProps) {
   const baseRef = useRef<HTMLCanvasElement>(null)
   const liveRef = useRef<HTMLCanvasElement>(null)
   const { width, height } = useElementSize(containerRef)
-  const { resolved: theme } = useTheme()
+  const { theme } = useTheme()
   const gesture = useRef<Gesture | null>(null)
   const frame = useRef<number | null>(null)
   const liveCtx = useRef<CanvasRenderingContext2D | null>(null)
 
-  // Repaint the committed strokes when they, the size or the theme change.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: theme changes the ink colour read from CSS
+  // Repaint the committed strokes when they, the size or the colour theme change.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the theme changes the ink colour read from CSS
   useEffect(() => {
     const base = baseRef.current
     const live = liveRef.current

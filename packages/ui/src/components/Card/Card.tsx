@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import glowStyles from '../../styles/glow.module.css'
 import { cx } from '../../utils'
 import { SectionTitle } from '../SectionTitle'
 import styles from './Card.module.css'
@@ -8,6 +9,8 @@ interface CardProps {
   hint?: ReactNode
   /** Right-aligned header content, e.g. a Badge or an IconButton. */
   actions?: ReactNode
+  /** Highlight it as the page's headline: a soft glow from its bottom-left corner. */
+  glow?: boolean
   className?: string
   children?: ReactNode
 }
@@ -17,11 +20,11 @@ interface CardProps {
  * title (SectionTitle, as on every surface) + hint + actions; the body is whatever you compose inside.
  */
 export function Card(props: CardProps) {
-  const { title, hint, actions, className, children } = props
+  const { title, hint, actions, glow = false, className, children } = props
 
   const hasHeader = title || hint || actions
   return (
-    <div className={cx(styles.card, className)}>
+    <div className={cx(styles.card, glow && glowStyles.glow, className)}>
       {hasHeader && (
         // Without a hint the title is one line: centre it on the actions.
         <div className={cx(styles.header, !hint && styles.centred)}>

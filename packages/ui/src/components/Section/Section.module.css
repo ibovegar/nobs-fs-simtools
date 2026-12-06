@@ -1,6 +1,7 @@
 .section {
   display: flex;
   flex-direction: column;
+  border: 1px solid var(--border-subtle);
   background: var(--bg-panel);
   border-radius: calc(6px * var(--ui-scale));
   overflow: hidden;

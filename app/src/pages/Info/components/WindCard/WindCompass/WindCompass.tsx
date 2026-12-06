@@ -1,4 +1,4 @@
-import { useElementSize, useTheme } from '@nobs/ui'
+import { easedFade, useElementSize, useTheme } from '@nobs/ui'
 import { useRef } from 'react'
 import {
   type ApproachLine,
@@ -16,9 +16,12 @@ import {
 import styles from './WindCompass.module.css'
 
 // Drawn in these units; the viewBox scales the drawing to the size it's shown at.
-const SIZE = 320
-/** Shown as wide as the card, up to this (px at UI scale 1). */
-const MAX_PX = 420
+const SIZE = 352
+/**
+ * Shown as wide as the card, up to this (px at UI scale 1): about 1.3 px a unit, the scale
+ * the labels, arrow and runway strokes are sized for (the ring is large in the drawing).
+ */
+const MAX_PX = 462
 const C = SIZE / 2
 /** The compass: a quiet disc the aircraft or the runways fill most of. */
 const RING_R = COMPASS_RING_R
@@ -32,6 +35,15 @@ const ARROW_HEAD = 10
 const BASELINE = 4
 /** The same for a runway's length, in its smaller font. */
 const LENGTH_BASELINE = 3.5
+
+/**
+ * The radar-style glow (a gradient, no blur): the theme's glow colour laid over the disc,
+ * clear in the middle and from halfway out building up smoothly toward the ring, where it stops (nothing
+ * outside). Many eased stops, so it has no visible step. The id is fixed: there is one
+ * compass on screen.
+ */
+const DISC_STOPS = easedFade(0, 0.55, 0.5, 1, 21)
+const DISC_GRADIENT = 'wind-compass-disc'
 
 /** A short tick on the ring every 30°. */
 const TICKS = Array.from({ length: 12 }, (_, i) => {
@@ -219,7 +231,20 @@ export function WindCompass(props: WindCompassProps) {
       className={styles.svg}
       aria-hidden="true"
     >
-      <circle className={styles.disc} cx={C} cy={C} r={RING_R} />
+      <defs>
+        <radialGradient id={DISC_GRADIENT} gradientUnits="userSpaceOnUse" cx={C} cy={C} r={RING_R}>
+          {DISC_STOPS.map((s) => (
+            <stop
+              key={s.offset}
+              offset={s.offset}
+              stopOpacity={s.opacity}
+              className={styles.glowStop}
+            />
+          ))}
+        </radialGradient>
+      </defs>
+      <circle className={styles.discBase} cx={C} cy={C} r={RING_R} />
+      <circle className={styles.disc} cx={C} cy={C} r={RING_R} fill={`url(#${DISC_GRADIENT})`} />
       <g transform={turn(0)}>
         {TICKS.map((t) => (
           <line key={t.deg} className={styles.tick} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} />

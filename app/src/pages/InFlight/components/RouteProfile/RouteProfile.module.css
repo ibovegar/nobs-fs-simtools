@@ -14,9 +14,12 @@
   pointer-events: none;
 }
 
+/* Quiet dashed altitude lines: a scale to read against, not a frame. */
 .grid {
-  stroke: var(--border);
+  stroke: var(--border-mid);
   stroke-width: 1;
+  stroke-dasharray: 2 4;
+  stroke-opacity: 0.6;
 }
 
 .axisLabel,
@@ -31,16 +34,25 @@
   stroke-width: 1;
 }
 
-/* --accent (not --accent-dim): stays visible on a dark card, as in the GS side view. */
-.area {
-  fill: var(--accent);
-  fill-opacity: 0.12;
+/* Under the path: dark at the top, a deep blue glow (deeper than the wind compass's) toward
+   the ground (the fill is a gradient, see RouteProfile.tsx; no fill here, which would override
+   it). */
+.areaStop {
+  stop-color: var(--card-glow);
 }
 
+/* The top of the area: the page colour, darker than the card. */
+.areaStopDark {
+  stop-color: var(--bg);
+}
+
+/* A thin, crisp white line: sharp corners at TOC / TOD, drawn at full precision. */
 .path {
   fill: none;
-  stroke: var(--accent);
-  stroke-width: 2;
+  stroke: var(--text-bright);
+  stroke-width: 1;
+  stroke-linejoin: miter;
+  shape-rendering: geometricPrecision;
 }
 
 /* As the runway in the GS side view. */
@@ -48,21 +60,12 @@
   fill: var(--text-mid);
 }
 
-.drop {
-  stroke: var(--border-mid);
-  stroke-width: 1;
-  stroke-dasharray: 2 3;
-}
-
-.fix {
-  fill: var(--bg-card);
-  stroke: var(--text-mid);
-  stroke-width: 1.5;
-}
-
+/* The fixes: solid white dots on the white path; the next one a little larger (its radius,
+   see RouteProfile.tsx). */
+.fix,
 .fixNext {
-  fill: var(--accent);
-  stroke: var(--accent);
+  fill: var(--text-bright);
+  stroke: var(--text-bright);
   stroke-width: 1.5;
 }
 
@@ -74,19 +77,20 @@
   stroke-width: 1.5;
 }
 
-/* The fix whose tooltip is open. */
+/* The fix whose tooltip is open: the hover ring's accent colour. */
 .fixPinned {
-  fill: var(--warning);
-  stroke: var(--warning);
+  fill: var(--accent);
+  stroke: var(--accent);
   stroke-width: 1.5;
 }
 
+/* TOC / TOD: yellow, as the aircraft and the Info page's wind arrow. */
 .top {
-  fill: var(--accent);
+  fill: var(--yellow);
 }
 
 .topLabel {
-  fill: var(--accent);
+  fill: var(--yellow);
   font-family: var(--font-mono);
   font-size: calc(10px * var(--text-scale));
   font-weight: 600;
@@ -118,20 +122,19 @@
   stroke-width: 2;
 }
 
-/* Fix names beside their dots: weak, so they don't compete with the profile; the next
-   fix's stands out in the accent colour. */
+/* Fix names beside their dots: quieter than the white path and dots; the next fix's in bold. */
 .fixName,
 .fixNameNext {
   font-family: var(--font-mono);
-  font-size: calc(9px * var(--text-scale));
+  font-size: calc(10px * var(--text-scale));
 }
 
-.fixName {
+.fixName,
+.fixNameNext {
   fill: var(--text-dim);
 }
 
 .fixNameNext {
-  fill: var(--accent);
   font-weight: 600;
 }
 

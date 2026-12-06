@@ -38,7 +38,7 @@ export function TakeoffSummary(props: TakeoffSummaryProps) {
   )
 
   return (
-    <Section>
+    <Section glow>
       <SectionContent>
         <ReadoutGroup>
           {speeds.map((speed) => (
