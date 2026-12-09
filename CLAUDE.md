@@ -5,8 +5,8 @@ Nobs SimTools: an MSFS 2024 toolbar panel with flight tools (VR + 2D) built with
 - `app`: the SimTools app. `pnpm build` → one IIFE `simtools.js` + `simtools.css` that run
   in the sim's embedded **Coherent** browser, then the Vite plugin assembles the
   Community-folder package in `dist/nobs-fs-simtools`.
-- `packages/ui`: `@nobs/ui`, the Nobs UI toolkit. It will be extracted to its own npm package,
-  so it must stay app-agnostic (see "Toolkit rules").
+- `@nobs/ui`, the Nobs UI toolkit, is its own repo (`../nobs-ui`, `ibovegar/nobs-ui`), shared
+  with Nobs Comms and installed from git by tag (`app/package.json`). See "Toolkit".
 - `msfs/`: static package files + the SDK project that compiles the panel definition (.spb).
 - `scripts/`: Node ≥ 22.18 TypeScript scripts (run with plain `node`, type stripping).
 - `installer/`: NSIS installer.
@@ -353,14 +353,11 @@ must be fully usable with either, and without a physical keyboard:
 - **No hover-only affordances.** Hover may decorate, but everything works by tap / click
   (popovers open on tap, nothing hides behind a tooltip).
 
-## Toolkit rules (`packages/ui`)
+## Toolkit (`@nobs/ui`)
 
-- No app, sim or storage knowledge. `ThemeProvider` is controlled, and persistence is the
-  host app's job.
-- Public API = `packages/ui/src/index.ts` only.
-- Relative imports only; dependencies declared in `packages/ui/package.json`.
-- Colours live in one file, `theme/themes.ts`: every colour theme as a full palette (its own
-  surfaces, lines, text greys and glows) plus the colours all share. `theme/tokens.ts` names each
-  colour's role, `cssVars.ts` builds the CSS custom properties for the theme in use. A new token
-  goes in all three; a new colour theme is one more palette in `themes.ts` (and in
-  `THEME_OPTIONS`).
+Its own repo, `../nobs-ui` (GitHub `ibovegar/nobs-ui`, public), with its rules in its
+`CLAUDE.md`. It ships as TypeScript source; Vite compiles it with the app
+(`optimizeDeps.exclude` in `app/vite.config.ts`). A change to the toolkit: make it in
+`../nobs-ui`, release a tag there, then bump `github:ibovegar/nobs-ui#v<version>` in
+`app/package.json` (and in Nobs Comms). Its colour tokens, components and Coherent rules
+still apply here as before.

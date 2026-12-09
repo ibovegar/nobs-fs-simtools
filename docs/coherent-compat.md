@@ -14,7 +14,7 @@ Update this file as the in-sim checks confirm or rule things out.
 | CSS output | `cssTarget: 'chrome61'` | Stops the minifier emitting modern shorthands such as `inset` |
 | Layout | Flexbox only, no CSS grid, **no flexbox `gap`** (confirmed in the sim; the sim's own 173 stylesheets never use it). Space children with margins: `> *:not(:first-child) { margin-top/left }`, as the sim's UI does | `Stack gap` (margin classes), all CSS Modules; enforced by `scripts/check-css-compat.ts` in `pnpm lint` |
 | Fonts | Only the fonts the sim declares exist: `"Roboto-Regular"` (300-900) and `"RobotoMono-Regular"` (400/700). Other names fall back to a font without "—" or "°" (rendered as boxes) | `SIM_FONTS` (`~/sim`) → `<AppProviders fonts>` → `ThemeProvider fonts` |
-| Colour | No `color-mix()`; alpha variants computed in TS | `packages/ui/src/theme/cssVars.ts` |
+| Colour | No `color-mix()`; alpha variants computed in TS | `@nobs/ui` `src/theme/cssVars.ts` |
 | Effects | No `backdrop-filter` | — |
 | Theme | CSS custom properties set from TS on `<html>` | `ThemeProvider` |
 | Pointer input | Pointer events, with a mouse-event fallback | `InkCanvas` |

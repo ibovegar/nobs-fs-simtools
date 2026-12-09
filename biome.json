@@ -7,15 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": [
-      "app/src/**/*",
-      "app/*.ts",
-      "packages/*/src/**/*",
-      "scripts/**/*",
-      "*.json",
-      "app/*.json",
-      "packages/*/*.json"
-    ]
+    "includes": ["app/src/**/*", "app/*.ts", "scripts/**/*", "*.json", "app/*.json"]
   },
   "formatter": {
     "enabled": true,

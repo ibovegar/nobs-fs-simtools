@@ -16,7 +16,7 @@ const BANNED: { pattern: RegExp; why: string }[] = [
   { pattern: /(^|[;{\s])inset\s*:/, why: 'no inset shorthand; use top/right/bottom/left' },
 ]
 
-const SOURCE_DIRS = ['app/src', 'packages/ui/src']
+const SOURCE_DIRS = ['app/src', 'app/node_modules/@nobs/ui/src']
 const BUILT = 'app/dist/simtools.css'
 
 function cssFiles(dir: string): string[] {

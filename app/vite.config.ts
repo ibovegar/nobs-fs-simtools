@@ -11,10 +11,29 @@ const { version } = JSON.parse(
   readFileSync(resolve(import.meta.dirname, '../package.json'), 'utf8'),
 )
 
+/** Every path inside node_modules, except @nobs/ui's (also its real path in pnpm's store). */
+const NODE_MODULES_EXCEPT_NOBS_UI =
+  /[/\\]node_modules[/\\](?!@nobs[/\\]ui[/\\]|\.pnpm[/\\]@nobs\+ui)/
+
 export default defineConfig(({ mode }) => ({
   // msfsPackage() assembles dist/nobs-fs-simtools (the Community-folder package) after
   // every build, including each rebuild in watch mode.
-  plugins: [react(), babel({ presets: [reactCompilerPreset()] }), msfsPackage()],
+  plugins: [
+    react(),
+    // The React Compiler also runs on @nobs/ui: it ships as source and lives in node_modules,
+    // which both the Babel plugin and the compiler skip by default (the toolkit would lose its
+    // memoisation).
+    babel({
+      presets: [
+        reactCompilerPreset({ sources: (file) => !NODE_MODULES_EXCEPT_NOBS_UI.test(file) }),
+      ],
+      exclude: NODE_MODULES_EXCEPT_NOBS_UI,
+    }),
+    msfsPackage(),
+  ],
+  // @nobs/ui ships as TypeScript source (installed from git): compile it like the app's own
+  // code instead of pre-bundling it.
+  optimizeDeps: { exclude: ['@nobs/ui'] },
   resolve: {
     alias: {
       '~': resolve(import.meta.dirname, 'src'),
@@ -53,7 +72,6 @@ export default defineConfig(({ mode }) => ({
   },
   test: {
     environment: 'node',
-    // @nobs/ui has no test runner of its own; its tests run here.
-    include: ['src/**/*.test.ts', '../packages/ui/src/**/*.test.ts'],
+    include: ['src/**/*.test.ts'],
   },
 }))

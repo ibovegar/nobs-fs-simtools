@@ -36,7 +36,8 @@ Community folder (Steam or Microsoft Store) automatically. You can also unzip
 
 ```
 app/                SimTools React app (Vite): in-sim bundle + browser dev harness
-packages/ui/        @nobs/ui — the Nobs UI toolkit (theme + components), built to be extracted
+(@nobs/ui)          the Nobs UI toolkit (theme + components): its own repo, ibovegar/nobs-ui,
+                    installed from git by tag (app/package.json)
 msfs/               MSFS package sources: panel definition, HTML shell, toolbar icon
 scripts/            build tooling: package assembly, SDK compile, Community link, installer
 installer/          NSIS installer script + branding
