@@ -27,8 +27,8 @@ importers:
         specifier: ^1.0.6
         version: 1.0.7
       '@nobs/ui':
-        specifier: github:ibovegar/nobs-ui#v0.1.1
-        version: https://codeload.github.com/ibovegar/nobs-ui/tar.gz/dd61897384229e40d0246c4f0c987a85555270d2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: github:ibovegar/nobs-ui#v0.1.2
+        version: https://codeload.github.com/ibovegar/nobs-ui/tar.gz/869baab422ec3d90d359dfed32336ce59ee22ba5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.2.6
         version: 19.3.1
@@ -241,9 +241,9 @@ packages:
       '@emnapi/core': ^1.7.1 || 2.0.0-beta.2
       '@emnapi/runtime': ^1.7.1 || 2.0.0-beta.2
 
-  '@nobs/ui@https://codeload.github.com/ibovegar/nobs-ui/tar.gz/dd61897384229e40d0246c4f0c987a85555270d2':
-    resolution: {gitHosted: true, integrity: sha512-Oa1vBaplYDsgMN15j5RjSue/qi9NtDcc92jouz3zlwdhFWCuQoIy05FXFyExAy4PebBalGzlVM1nPZlK6U3XRg==, tarball: https://codeload.github.com/ibovegar/nobs-ui/tar.gz/dd61897384229e40d0246c4f0c987a85555270d2}
-    version: 0.1.1
+  '@nobs/ui@https://codeload.github.com/ibovegar/nobs-ui/tar.gz/869baab422ec3d90d359dfed32336ce59ee22ba5':
+    resolution: {gitHosted: true, integrity: sha512-ZNXGFD7JWprUItdVGKFQBudmOqFNPmCNxpeTSyfXS3zlkltF2osqRNC5tZb0PL4N9uslU0qiKc8vjjGmGQZpgQ==, tarball: https://codeload.github.com/ibovegar/nobs-ui/tar.gz/869baab422ec3d90d359dfed32336ce59ee22ba5}
+    version: 0.1.2
     peerDependencies:
       react: ^19.0.0
       react-dom: ^19.0.0
@@ -1015,7 +1015,7 @@ snapshots:
       '@tybys/wasm-util': 0.10.4
     optional: true
 
-  '@nobs/ui@https://codeload.github.com/ibovegar/nobs-ui/tar.gz/dd61897384229e40d0246c4f0c987a85555270d2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@nobs/ui@https://codeload.github.com/ibovegar/nobs-ui/tar.gz/869baab422ec3d90d359dfed32336ce59ee22ba5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@lineiconshq/free-icons': 1.0.7
       '@lineiconshq/react-lineicons': 1.0.5(react@19.3.1)

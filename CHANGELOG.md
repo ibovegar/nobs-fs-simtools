@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-12-11
+
+### Fixed
+
+- The panel no longer freezes when you open the apps menu or a help ("?") text: clicks reach
+  them again, so you can pick an app and close the text with a tap outside.
+- **Tabs**: the selected tab's line sits on the bottom of the tab bar in the sim (it sat just
+  under the label).
+
 ## [0.15.0] - 2026-12-11
 
 ### Added
