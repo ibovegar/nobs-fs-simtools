@@ -13,7 +13,7 @@ import {
 import { useState } from 'react'
 import { PageCrash } from '~/components'
 import { crashReport, errorMessage, logLine, recentLog } from '~/diagnostics'
-import { PAGES } from '~/pages'
+import { PAGES, useCursorCloakRunning, visiblePages } from '~/pages'
 import { useSettings, useSim } from '~/providers'
 import styles from './App.module.css'
 
@@ -50,27 +50,29 @@ function logCrash(error: unknown) {
 export function App() {
   const { settings, updateSettings } = useSettings()
   const { panelVisible } = useSim()
+  // The Mouse tab only while Nobs CursorCloak runs (probed only while the panel is open).
+  const pages = visiblePages(PAGES, useCursorCloakRunning(panelVisible))
   // Whether the open page scrolls: the page and its header make room for the scrollbar
   // only then, and otherwise take the full width. Only the open page is mounted.
   const [scrollbar, setScrollbar] = useState(false)
   // Fall back to the first page if a stored id no longer exists.
-  const active = PAGES.some((p) => p.id === settings.activePage)
+  const active = pages.some((p) => p.id === settings.activePage)
     ? settings.activePage
-    : (PAGES[0]?.id ?? '')
+    : (pages[0]?.id ?? '')
 
   if (!panelVisible) return null
 
   return (
     <div className={cx(styles.app, scrollbar && styles.withScrollbar)} {...popoverBoundary}>
       <Tabs value={active} onValueChange={(id) => updateSettings({ activePage: id })}>
-        <TabList label="SimTools pages">
-          {PAGES.map((page) => (
+        <TabList label="SimTools pages" className={styles.tabList}>
+          {pages.map((page) => (
             <Tab key={page.id} value={page.id} icon={page.icon} iconOnly={page.iconOnly}>
               {page.label}
             </Tab>
           ))}
         </TabList>
-        {PAGES.map(({ id, Component }) => (
+        {pages.map(({ id, Component }) => (
           <TabPanel key={id} value={id}>
             {/* A page's <PageHeader> (e.g. its sub-tabs) is drawn here and doesn't scroll. */}
             <PageHeaderArea className={styles.header}>

@@ -22,6 +22,8 @@ export interface PageDefinition {
   icon: IconData
   /** Show only the icon on the tab (the label stays for screen readers). */
   iconOnly?: boolean
+  /** Shown only while the Nobs CursorCloak app runs on this PC (see visiblePages). */
+  needsCursorCloak?: boolean
   Component: ComponentType
 }
 
@@ -31,6 +33,13 @@ export const PAGES: readonly PageDefinition[] = [
   { id: 'planning', label: 'Planning', icon: ClipboardOutlined, Component: Planning },
   { id: 'in-flight', label: 'In flight', icon: Aeroplane1Outlined, Component: InFlight },
   { id: 'notes', label: 'Notes', icon: Pencil1Outlined, Component: Notes },
-  { id: 'mouse', label: 'Mouse', icon: Mouse2Outlined, iconOnly: true, Component: Mouse },
+  {
+    id: 'mouse',
+    label: 'Mouse',
+    icon: Mouse2Outlined,
+    iconOnly: true,
+    needsCursorCloak: true,
+    Component: Mouse,
+  },
   { id: 'settings', label: 'Settings', icon: Gear1Outlined, iconOnly: true, Component: Settings },
 ]

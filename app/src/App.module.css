@@ -41,3 +41,16 @@
 .header:not(:empty) + .scroll .page {
   padding-top: 0;
 }
+
+/* The tab strip: tabs side by side with no space between them and only a little inside each,
+   so the labels fit a narrow panel instead of being cut short. Icon-only tabs keep their
+   square size (their minimum width is larger than the icon and this padding). Scoped to .app
+   so it beats the toolkit's own spacing whatever order the stylesheets load in. */
+.app .tabList > * {
+  padding-left: var(--sp-1);
+  padding-right: var(--sp-1);
+}
+
+.app .tabList > *:not(:first-child) {
+  margin-left: 0;
+}

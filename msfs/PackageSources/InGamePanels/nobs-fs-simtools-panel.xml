@@ -17,7 +17,7 @@
     resizeDirections="Both"
     minWidth="12"
     minHeight="20"
-    defaultWidth="26"
+    defaultWidth="30"
     defaultHeight="60"
     defaultTop="15"
     defaultRight="2"

@@ -213,11 +213,14 @@ pages/
                     profiles/ (takeoff data per aircraft id, takeoffProfile(id);
                     docs/takeoff-profiles.md)
   Mouse/            Mouse.tsx: the Nobs CursorCloak app (../nobs-fs-cursorcloak, a separate
-                    Windows app; optional): connected badge, then DeadzoneCard + FilterOptionsCard.
+                    Windows app; optional): connected badge, then DeadzoneCard + FilterOptionsCard. Its tab shows only while
+                    the app runs (needsCursorCloak in pageRegistry; App filters with visiblePages
+                    and useCursorCloakRunning: a probe every 5 s while the panel is open).
                     The only page that talks to something other than the sim: the app's
                     localhost API (http://127.0.0.1:47815), polled only while the page is open
-    hooks/          useCursorCloak (10 Hz while connected for the live trail, every 2 s while
-                    not; optimistic changes, stale polls dropped), cloakClient (XMLHttpRequest)
+    hooks/          useCursorCloakRunning (used by App), useCursorCloak (10 Hz while
+                    connected for the live trail, every 2 s while not; optimistic changes,
+                    stale polls dropped), cloakClient (XMLHttpRequest)
     components/     DeadzoneCard (+ DeadzoneDiagram: the circle diagram, press and drag to
                     resize the ring), FilterOptionsCard
     domain/         cursorCloak (the API's shapes, read defensively; badge / state texts),
