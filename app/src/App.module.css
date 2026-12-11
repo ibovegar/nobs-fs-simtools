@@ -57,11 +57,12 @@
 }
 
 /* The bar's height and icons: between the toolkit's small and medium sizes (a low bar, but
-   icons big enough to read and hit in VR). Every item is this tall, the apps button included;
+   icons big enough to read and hit in VR). Every item is exactly this tall (a fixed height, so
+   the selected underline can sit on its bottom edge, see below), the apps button included;
    tabs are at least this wide (icon-only tabs stay square), the apps button only as wide as its
    icon. */
 .app .tabList.tabList > * {
-  min-height: calc(var(--control-h) * 0.7);
+  height: calc(var(--control-h) * 0.7);
 }
 
 .app .tabList.tabList > [role="tab"] {
@@ -73,8 +74,20 @@
   height: calc(var(--icon-size) * 0.85);
 }
 
-/* Until @nobs/ui 0.1.1 (its fix): an icon-only tab's selected underline as wide as the icon,
-   not running past it on the right. Remove with the bump to github:ibovegar/nobs-ui#v0.1.1. */
+/* Until @nobs/ui 0.1.1 (its fixes; remove these with the bump to
+   github:ibovegar/nobs-ui#v0.1.1):
+   - a tab's icon and label fill its height explicitly: the sim's browser doesn't stretch a
+     flex child inside a button, so the selected underline sat just under the label;
+   - the underline is 3 px thick;
+   - an icon-only tab's underline is as wide as the icon, not running past it on the right. */
+.app .tabList.tabList > [role="tab"] > span {
+  height: 100%;
+}
+
+.app .tabList [class*="_underline_"] {
+  height: calc(3px * var(--ui-scale));
+}
+
 .app .tabList [class*="_iconOnly_"] [class*="_underline_"] {
   right: 0;
 }

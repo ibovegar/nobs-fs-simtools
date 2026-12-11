@@ -18,7 +18,8 @@ All notable changes to this project are documented here. The format is based on
 ### Changed
 
 - **Tabs**: a lower tab bar, no gaps between the tabs so their labels fit instead of being cut
-  short, and the Settings tab's selected line no longer runs past its icon.
+  short. The selected tab's line is a little thicker, sits on the bottom of the tab bar in the
+  sim too, and no longer runs past an icon-only tab's icon.
 - **Wider panel** by default (30 instead of 26). A panel you already resized keeps its size.
 
 ## [0.14.0] - 2026-12-06

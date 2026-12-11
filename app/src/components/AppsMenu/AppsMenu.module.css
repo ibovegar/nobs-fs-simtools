@@ -6,7 +6,7 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  min-height: calc(var(--control-h) * 0.7);
+  height: calc(var(--control-h) * 0.7);
   padding: 0;
   border: none;
   background: transparent;
@@ -27,11 +27,14 @@
   color: var(--text-bright);
 }
 
+/* The icon, as tall as the button (explicitly: the sim's browser doesn't stretch a flex child
+   inside a button), so the underline sits on the button's bottom edge. */
 .content {
   position: relative;
   display: flex;
   align-items: center;
   align-self: stretch;
+  height: 100%;
 }
 
 /* The tabs' icon size (App.module.css). */
@@ -46,7 +49,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: calc(2px * var(--ui-scale));
+  height: calc(3px * var(--ui-scale));
   background: linear-gradient(90deg, var(--accent-warm), var(--accent-main));
 }
 
