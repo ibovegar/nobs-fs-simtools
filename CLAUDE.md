@@ -212,7 +212,8 @@ pages/
                     types, setup, format,
                     profiles/ (takeoff data per aircraft id, takeoffProfile(id);
                     docs/takeoff-profiles.md)
-  Mouse/            Mouse.tsx: the Nobs CursorCloak app (../nobs-fs-cursorcloak, a separate
+  Mouse/            Mouse.tsx (+ cursorCloakIcon: the app's logo in one colour, the tab icon):
+                    the Nobs CursorCloak app (../nobs-fs-cursorcloak, a separate
                     Windows app; optional): connected badge, then DeadzoneCard + FilterOptionsCard. Its tab shows only while
                     the app runs (needsCursorCloak in pageRegistry; App filters with visiblePages
                     and useCursorCloakRunning: a probe every 5 s while the panel is open).

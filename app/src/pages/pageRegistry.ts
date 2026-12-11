@@ -2,14 +2,13 @@ import {
   Aeroplane1Outlined,
   ClipboardOutlined,
   Gear1Outlined,
-  Mouse2Outlined,
   Pencil1Outlined,
 } from '@lineiconshq/free-icons'
 import type { IconData } from '@nobs/ui'
 import type { ComponentType } from 'react'
 import { InFlight } from './InFlight'
 import { Info, InfoCircleOutlined } from './Info'
-import { Mouse } from './Mouse'
+import { CursorCloakIcon, Mouse } from './Mouse'
 import { Notes } from './Notes'
 import { Planning } from './Planning'
 import { Settings } from './Settings'
@@ -36,7 +35,7 @@ export const PAGES: readonly PageDefinition[] = [
   {
     id: 'mouse',
     label: 'Mouse',
-    icon: Mouse2Outlined,
+    icon: CursorCloakIcon,
     iconOnly: true,
     needsCursorCloak: true,
     Component: Mouse,
