@@ -13,14 +13,24 @@ const MOUSE =
   'M14.6251 12.2227H19.0001C19 9.67289 17.0915 7.5689 14.6251 7.26134V12.2227Z'
 
 /**
- * The Nobs CursorCloak logo for the Mouse tab, in one colour: the rounded square in the tab's
- * colour with the mouse cut out of it (even-odd: the mouse's outline is a gap, its body and
- * buttons stay filled), so it follows the tab's states like every other tab icon. The app's
- * full-colour logo: ../nobs-fs-cursorcloak/installer/assets/logo.svg (keep the paths in step).
+ * The logo's gradient (gold to purple, top left to bottom right). A brand mark keeps its own
+ * colours: the one place SimTools draws colours that are not theme tokens. The id is unique in
+ * the panel (the icon is drawn once, on its tab).
+ */
+const GRADIENT_ID = 'nobs-cursorcloak-logo'
+const GRADIENT = `<defs><linearGradient id="${GRADIENT_ID}" x1="-1.5" y1="2" x2="27" y2="27" gradientUnits="userSpaceOnUse"><stop stop-color="#E0A71F"/><stop offset="1" stop-color="#75117A"/></linearGradient></defs>`
+
+/**
+ * The Nobs CursorCloak logo, in full colour, for the Mouse tab: the gradient square and the
+ * white mouse, the same on every tab state. The app's logo, which this copies (keep the paths
+ * and colours in step): ../nobs-fs-cursorcloak/installer/assets/logo.svg.
  */
 export const CursorCloakIcon: IconData = {
   ...Mouse2Outlined,
   name: 'CursorCloakIcon',
   viewBox: '0 0 28 28',
-  svg: `<path fill-rule="evenodd" clip-rule="evenodd" d="${SQUARE}${MOUSE}" fill="{color}"/>`,
+  svg:
+    GRADIENT +
+    `<path d="${SQUARE}" fill="url(#${GRADIENT_ID})"/>` +
+    `<path d="${MOUSE}" fill="white" stroke="white" stroke-width="0.2"/>`,
 }
