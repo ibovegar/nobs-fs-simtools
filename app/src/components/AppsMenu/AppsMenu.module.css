@@ -1,4 +1,4 @@
-/* The button: as tall as the strip's tabs (the small Tabs size: 0.6 of the control height)
+/* The button: as tall as the strip's tabs (0.7 of the control height, see App.module.css)
    and only as wide as its icon (the strip gives it a little side padding), quiet until hovered
    or selected, the selected underline along its icon. */
 .button {
@@ -6,7 +6,7 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  min-height: calc(var(--control-h) * 0.6);
+  min-height: calc(var(--control-h) * 0.7);
   padding: 0;
   border: none;
   background: transparent;
@@ -34,10 +34,10 @@
   align-self: stretch;
 }
 
-/* The small tabs' icon size. */
+/* The tabs' icon size (App.module.css). */
 .content > svg {
-  width: calc(var(--icon-size) * 0.7);
-  height: calc(var(--icon-size) * 0.7);
+  width: calc(var(--icon-size) * 0.85);
+  height: calc(var(--icon-size) * 0.85);
 }
 
 /* As an icon-only tab's selected underline: the accent gradient, as wide as the icon. */

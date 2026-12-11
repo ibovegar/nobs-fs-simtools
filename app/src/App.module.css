@@ -42,9 +42,9 @@
   padding-top: 0;
 }
 
-/* The tab strip (the small Tabs size, for a low bar): tabs side by side with no space between
-   them and only a little inside each, so the labels fit a narrow panel instead of being cut
-   short. Icon-only tabs keep their square size (their minimum width is larger than the icon
+/* The tab strip (the small Tabs size, made a little taller below): tabs side by side with no
+   space between them and only a little inside each, so the labels fit a narrow panel instead
+   of being cut short. Icon-only tabs keep their square size (their minimum width is larger than the icon
    and this padding). .tabList doubled so it beats the toolkit's own spacing (also the small
    size's padding) whatever order the stylesheets load in. */
 .app .tabList.tabList > * {
@@ -54,6 +54,23 @@
 
 .app .tabList.tabList > *:not(:first-child) {
   margin-left: 0;
+}
+
+/* The bar's height and icons: between the toolkit's small and medium sizes (a low bar, but
+   icons big enough to read and hit in VR). Every item is this tall, the apps button included;
+   tabs are at least this wide (icon-only tabs stay square), the apps button only as wide as its
+   icon. */
+.app .tabList.tabList > * {
+  min-height: calc(var(--control-h) * 0.7);
+}
+
+.app .tabList.tabList > [role="tab"] {
+  min-width: calc(var(--control-h) * 0.7);
+}
+
+.app .tabList.tabList svg {
+  width: calc(var(--icon-size) * 0.85);
+  height: calc(var(--icon-size) * 0.85);
 }
 
 /* Until @nobs/ui 0.1.1 (its fix): an icon-only tab's selected underline as wide as the icon,
