@@ -9,14 +9,16 @@ All notable changes to this project are documented here. The format is based on
 ### Added
 
 - **Apps menu** (the small grid button before Settings): companion apps by logo and name, like
-  the taskbar's hidden icons in Windows. The first is **CursorCloak**, the Windows app that keeps a motion rig's
-  vibration from waking the mouse cursor: its page shows whether it is running and tunes it from
-  the sim (a circle diagram of the mouse's movement with the deadzone as a ring you drag,
-  Calibrate, and its settings). It opens while the app is running; otherwise it is greyed out.
+  the taskbar's hidden icons in Windows. The first is **CursorCloak**, the Windows app that keeps
+  a motion rig's vibration from waking the mouse cursor. Its page tunes it from the sim: a circle
+  diagram of the mouse's movement with the deadzone as a ring you drag, Calibrate, and its
+  settings; its badge shows what the filter does live. It opens while the app is running;
+  otherwise it is greyed out.
 
 ### Changed
 
-- **Tabs**: no gaps between the tabs, so their labels fit instead of being cut short.
+- **Tabs**: a lower tab bar, no gaps between the tabs so their labels fit instead of being cut
+  short, and the Settings tab's selected line no longer runs past its icon.
 - **Wider panel** by default (30 instead of 26). A panel you already resized keeps its size.
 
 ## [0.14.0] - 2026-12-06

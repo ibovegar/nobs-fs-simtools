@@ -83,7 +83,7 @@ export function App() {
 
   return (
     <div className={cx(styles.app, scrollbar && styles.withScrollbar)} {...popoverBoundary}>
-      <Tabs value={active} onValueChange={open}>
+      <Tabs value={active} onValueChange={open} size="sm">
         <TabList label="SimTools pages" className={styles.tabList}>
           {strip.leading.map(tab)}
           {appsMenu}

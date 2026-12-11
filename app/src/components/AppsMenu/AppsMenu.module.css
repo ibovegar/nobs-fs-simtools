@@ -1,4 +1,4 @@
-/* The button: as tall as the strip's tabs (the medium Tabs size: 0.75 of the control height)
+/* The button: as tall as the strip's tabs (the small Tabs size: 0.6 of the control height)
    and only as wide as its icon (the strip gives it a little side padding), quiet until hovered
    or selected, the selected underline along its icon. */
 .button {
@@ -6,7 +6,7 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  min-height: calc(var(--control-h) * 0.75);
+  min-height: calc(var(--control-h) * 0.6);
   padding: 0;
   border: none;
   background: transparent;
@@ -34,17 +34,17 @@
   align-self: stretch;
 }
 
-/* The medium tabs' icon size. */
+/* The small tabs' icon size. */
 .content > svg {
-  width: calc(var(--icon-size) * 0.8);
-  height: calc(var(--icon-size) * 0.8);
+  width: calc(var(--icon-size) * 0.7);
+  height: calc(var(--icon-size) * 0.7);
 }
 
-/* As the Tabs' selected underline (the accent gradient along the bottom of the icon). */
+/* As an icon-only tab's selected underline: the accent gradient, as wide as the icon. */
 .underline {
   position: absolute;
   left: 0;
-  right: calc(-4px * var(--ui-scale));
+  right: 0;
   bottom: 0;
   height: calc(2px * var(--ui-scale));
   background: linear-gradient(90deg, var(--accent-warm), var(--accent-main));

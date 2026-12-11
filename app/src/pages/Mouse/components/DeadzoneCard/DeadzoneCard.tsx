@@ -22,7 +22,8 @@ const RADIUS_HELP =
   'Movement that stays inside the ring is filtered out, so the cursor stays hidden. Too small: the rig wakes the cursor. Too large: you must move the mouse further before it follows.'
 
 /**
- * The deadzone: what the filter does now, the circle diagram (press and drag to resize the
+ * The deadzone, under the app's name: what the filter does now (its badge, live: also the sign
+ * that the app is connected), the circle diagram (press and drag to resize the
  * ring), its radius on a stepper, and Calibrate. While dragging, the ring follows the pointer
  * and the new radius is sent when it is let go.
  */
@@ -34,7 +35,7 @@ export function DeadzoneCard(props: DeadzoneCardProps) {
   const model = deadzoneDiagram(radius, status.vibrationPx, status.trail, limits.rangePx)
   const state = stateView(status.state)
   const stateBadge = (
-    <Badge tone={state.tone} dot>
+    <Badge tone={state.tone} dot pulse>
       {state.label}
     </Badge>
   )
@@ -52,7 +53,7 @@ export function DeadzoneCard(props: DeadzoneCardProps) {
   }
 
   return (
-    <Card title="Deadzone" hint={state.description} actions={stateBadge} glow>
+    <Card title="CursorCloak" hint={state.description} actions={stateBadge} glow>
       <Stack gap={4}>
         <DeadzoneDiagram model={model} onDrag={drag} onDragEnd={endDrag} />
         <Typography variant="caption" color="dim">

@@ -218,7 +218,8 @@ pages/
                     docs/takeoff-profiles.md)
   Mouse/            Mouse.tsx (+ cursorCloakIcon: the app's full-colour logo): the Nobs
                     CursorCloak app (../nobs-fs-cursorcloak, a separate Windows app; optional):
-                    connected badge, then DeadzoneCard + FilterOptionsCard. An apps-menu page
+                    DeadzoneCard (titled CursorCloak; its live state badge is the sign it
+                    is connected) + FilterOptionsCard, or one "Not running" card. An apps-menu page
                     (no tab), openable only while the app runs (needsCursorCloak; App probes it
                     with useCursorCloakRunning every 5 s while the panel is open).
                     The only page that talks to something other than the sim: the app's

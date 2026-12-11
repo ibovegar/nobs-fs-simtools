@@ -42,15 +42,22 @@
   padding-top: 0;
 }
 
-/* The tab strip: tabs side by side with no space between them and only a little inside each,
-   so the labels fit a narrow panel instead of being cut short. Icon-only tabs keep their
-   square size (their minimum width is larger than the icon and this padding). Scoped to .app
-   so it beats the toolkit's own spacing whatever order the stylesheets load in. */
-.app .tabList > * {
+/* The tab strip (the small Tabs size, for a low bar): tabs side by side with no space between
+   them and only a little inside each, so the labels fit a narrow panel instead of being cut
+   short. Icon-only tabs keep their square size (their minimum width is larger than the icon
+   and this padding). .tabList doubled so it beats the toolkit's own spacing (also the small
+   size's padding) whatever order the stylesheets load in. */
+.app .tabList.tabList > * {
   padding-left: var(--sp-1);
   padding-right: var(--sp-1);
 }
 
-.app .tabList > *:not(:first-child) {
+.app .tabList.tabList > *:not(:first-child) {
   margin-left: 0;
+}
+
+/* Until @nobs/ui 0.1.1 (its fix): an icon-only tab's selected underline as wide as the icon,
+   not running past it on the right. Remove with the bump to github:ibovegar/nobs-ui#v0.1.1. */
+.app .tabList [class*="_iconOnly_"] [class*="_underline_"] {
+  right: 0;
 }
