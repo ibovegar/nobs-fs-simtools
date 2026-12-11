@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-11
+
 ### Added
 
 - **Apps menu** (the small grid button before Settings): companion apps by logo and name, like
