@@ -212,6 +212,17 @@ pages/
                     types, setup, format,
                     profiles/ (takeoff data per aircraft id, takeoffProfile(id);
                     docs/takeoff-profiles.md)
+  Mouse/            Mouse.tsx: the Nobs CursorCloak app (../nobs-fs-cursorcloak, a separate
+                    Windows app; optional): connected badge, then DeadzoneCard + FilterOptionsCard.
+                    The only page that talks to something other than the sim: the app's
+                    localhost API (http://127.0.0.1:47815), polled only while the page is open
+    hooks/          useCursorCloak (10 Hz while connected for the live trail, every 2 s while
+                    not; optimistic changes, stale polls dropped), cloakClient (XMLHttpRequest)
+    components/     DeadzoneCard (+ DeadzoneDiagram: the circle diagram, press and drag to
+                    resize the ring), FilterOptionsCard
+    domain/         cursorCloak (the API's shapes, read defensively; badge / state texts),
+                    deadzoneDiagram (the diagram's geometry, the same drawing as the app's
+                    window; a tap → radius)
   Settings/         Settings.tsx: Colour theme (round swatches), Size (UI scale + text size),
                     drag direction. + resetIcon (Lineicons has no undo / reset)
     components/     ResetButton ("reset to default" inside a Stepper), ThemeSwatch (a colour

@@ -1,0 +1,1 @@
+export { DeadzoneCard } from './DeadzoneCard'

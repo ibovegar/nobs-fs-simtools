@@ -23,6 +23,10 @@ work in VR and on a monitor.
   - **Flight plan**: the sim's flight plan (EFB / World Map, SimBrief) as a climb / cruise /
     descent profile with TOC and TOD, the number that matters now (to TOC, to TOD, or the
     path deviation), and the waypoints with planned altitudes and procedure limits.
+- **Mouse** (optional): tunes Nobs CursorCloak, a separate Windows app that holds the cursor
+  still against a motion rig's vibration. Shows whether the app is running, the mouse's movement
+  in a circle diagram with the deadzone as a ring (drag it, or use −/+), Calibrate, and the
+  filter's settings.
 - **Settings**: colour theme (Plum, Navy, Taupe, Brown), UI scale and text size (for high-resolution VR headsets),
   and drag-to-scroll direction.
 

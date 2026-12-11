@@ -16,6 +16,7 @@
 
 export { InFlight } from './InFlight'
 export { Info } from './Info'
+export { Mouse } from './Mouse'
 export { Notes } from './Notes'
 export { Planning } from './Planning'
 export { PAGES, type PageDefinition } from './pageRegistry'

@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+
+- **Mouse page** for Nobs CursorCloak, the Windows app that keeps a motion rig's vibration from
+  waking the mouse cursor: shows whether it is running, and tunes it from the sim (a circle
+  diagram of the mouse's movement with the deadzone as a ring you drag, Calibrate, and its
+  settings). Optional: SimTools works the same without the app.
+
 ## [0.14.0] - 2026-12-06
 
 ### Added
