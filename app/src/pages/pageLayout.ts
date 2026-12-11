@@ -28,8 +28,6 @@ export interface AppsMenuItem {
   id: string
   label: string
   icon: IconData
-  /** What it is, or why it can't be opened now. */
-  caption: string
   /** Its app runs: the item opens its page. */
   available: boolean
 }
@@ -43,10 +41,7 @@ export function appsMenuItems(
   for (const page of pages) {
     if (!page.appsMenu) continue
     const available = !page.needsCursorCloak || cursorCloakRunning
-    const caption = available
-      ? page.appsMenu.description
-      : 'Not running: start it on this PC to tune it here.'
-    items.push({ id: page.id, label: page.label, icon: page.icon, caption, available })
+    items.push({ id: page.id, label: page.label, icon: page.icon, available })
   }
   return items
 }

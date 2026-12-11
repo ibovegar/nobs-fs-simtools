@@ -8,7 +8,6 @@ export interface AppsMenuEntry {
   id: string
   label: string
   icon: IconData
-  caption: string
   /** It can be opened now (its app runs); else it is shown greyed out. */
   available: boolean
 }
@@ -21,9 +20,9 @@ interface AppsMenuProps {
 }
 
 /**
- * The apps menu in the tab strip: a square button, like an icon-only tab, that opens a popover
- * with the companion apps (as the taskbar's hidden-icons button does in Windows). An app whose
- * program runs opens its page; the others are greyed out and say why.
+ * The apps menu in the tab strip: a narrow button, as tall as the tabs, that opens a popover
+ * with the companion apps, each its logo and name (as the taskbar's hidden-icons button does in
+ * Windows). An app whose program runs opens its page; the others are greyed out.
  */
 export function AppsMenu(props: AppsMenuProps) {
   const { items, selected, onOpen } = props
@@ -59,12 +58,9 @@ export function AppsMenu(props: AppsMenuProps) {
         onClose={() => setAnchor(null)}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
         transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-        size="md"
+        size="sm"
       >
         <Stack gap={1}>
-          <Typography variant="label" color="dim">
-            Apps
-          </Typography>
           {items.map((item) => (
             <AppsMenuRow key={item.id} item={item} onChoose={choose} />
           ))}
@@ -79,7 +75,7 @@ interface AppsMenuRowProps {
   onChoose: (id: string) => void
 }
 
-/** An app: its logo, name and a line about it; tap to open its page. */
+/** An app: its logo and name; tap to open its page. */
 function AppsMenuRow(props: AppsMenuRowProps) {
   const { item, onChoose } = props
 
@@ -91,15 +87,10 @@ function AppsMenuRow(props: AppsMenuRowProps) {
       disabled={!item.available}
       onClick={() => onChoose(item.id)}
     >
-      <Icon icon={item.icon} size={32} className={styles.rowIcon} />
-      <Stack gap={0}>
-        <Typography component="span" color="bright">
-          {item.label}
-        </Typography>
-        <Typography variant="caption" color="dim" component="span">
-          {item.caption}
-        </Typography>
-      </Stack>
+      <Icon icon={item.icon} size={24} className={styles.rowIcon} />
+      <Typography component="span" color="bright" noWrap>
+        {item.label}
+      </Typography>
     </button>
   )
 }

@@ -23,11 +23,8 @@ export interface PageDefinition {
   iconOnly?: boolean
   /** Can only be opened while the Nobs CursorCloak app runs on this PC (see pageLayout). */
   needsCursorCloak?: boolean
-  /**
-   * A companion app's page: no tab of its own, opened from the apps menu (the button before
-   * the icon-only tabs) instead. The description is shown under its name there.
-   */
-  appsMenu?: { description: string }
+  /** A companion app's page: no tab, opened from the apps menu (before the icon-only tabs). */
+  appsMenu?: boolean
   Component: ComponentType
 }
 
@@ -45,7 +42,7 @@ export const PAGES: readonly PageDefinition[] = [
     label: 'CursorCloak',
     icon: CursorCloakIcon,
     needsCursorCloak: true,
-    appsMenu: { description: 'Keeps rig vibration from waking the mouse cursor.' },
+    appsMenu: true,
     Component: Mouse,
   },
   { id: 'settings', label: 'Settings', icon: Gear1Outlined, iconOnly: true, Component: Settings },

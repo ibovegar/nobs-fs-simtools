@@ -8,8 +8,8 @@ All notable changes to this project are documented here. The format is based on
 
 ### Added
 
-- **Apps menu** (the grid button before Settings): companion apps, like the taskbar's hidden
-  icons in Windows. The first is **CursorCloak**, the Windows app that keeps a motion rig's
+- **Apps menu** (the small grid button before Settings): companion apps by logo and name, like
+  the taskbar's hidden icons in Windows. The first is **CursorCloak**, the Windows app that keeps a motion rig's
   vibration from waking the mouse cursor: its page shows whether it is running and tunes it from
   the sim (a circle diagram of the mouse's movement with the deadzone as a ring you drag,
   Calibrate, and its settings). It opens while the app is running; otherwise it is greyed out.
