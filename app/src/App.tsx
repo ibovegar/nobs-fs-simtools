@@ -11,9 +11,16 @@ import {
   Tabs,
 } from '@nobs/ui'
 import { useState } from 'react'
-import { PageCrash } from '~/components'
+import { AppsMenu, PageCrash } from '~/components'
 import { crashReport, errorMessage, logLine, recentLog } from '~/diagnostics'
-import { PAGES, useCursorCloakRunning, visiblePages } from '~/pages'
+import {
+  appsMenuItems,
+  openablePages,
+  PAGES,
+  type PageDefinition,
+  tabStrip,
+  useCursorCloakRunning,
+} from '~/pages'
 import { useSettings, useSim } from '~/providers'
 import styles from './App.module.css'
 
@@ -50,8 +57,12 @@ function logCrash(error: unknown) {
 export function App() {
   const { settings, updateSettings } = useSettings()
   const { panelVisible } = useSim()
-  // The Mouse tab only while Nobs CursorCloak runs (probed only while the panel is open).
-  const pages = visiblePages(PAGES, useCursorCloakRunning(panelVisible))
+  // Companion apps (CursorCloak) are probed only while the panel is open. Their pages have no
+  // tab: the apps menu, between the tabs and the icon-only tabs, opens them.
+  const cursorCloakRunning = useCursorCloakRunning(panelVisible)
+  const pages = openablePages(PAGES, cursorCloakRunning)
+  const strip = tabStrip(pages)
+  const apps = appsMenuItems(PAGES, cursorCloakRunning)
   // Whether the open page scrolls: the page and its header make room for the scrollbar
   // only then, and otherwise take the full width. Only the open page is mounted.
   const [scrollbar, setScrollbar] = useState(false)
@@ -59,18 +70,24 @@ export function App() {
   const active = pages.some((p) => p.id === settings.activePage)
     ? settings.activePage
     : (pages[0]?.id ?? '')
+  const appOpen = apps.some((app) => app.id === active)
+  const open = (id: string) => updateSettings({ activePage: id })
+  const tab = (page: PageDefinition) => (
+    <Tab key={page.id} value={page.id} icon={page.icon} iconOnly={page.iconOnly}>
+      {page.label}
+    </Tab>
+  )
+  const appsMenu = apps.length > 0 && <AppsMenu items={apps} selected={appOpen} onOpen={open} />
 
   if (!panelVisible) return null
 
   return (
     <div className={cx(styles.app, scrollbar && styles.withScrollbar)} {...popoverBoundary}>
-      <Tabs value={active} onValueChange={(id) => updateSettings({ activePage: id })}>
+      <Tabs value={active} onValueChange={open}>
         <TabList label="SimTools pages" className={styles.tabList}>
-          {pages.map((page) => (
-            <Tab key={page.id} value={page.id} icon={page.icon} iconOnly={page.iconOnly}>
-              {page.label}
-            </Tab>
-          ))}
+          {strip.leading.map(tab)}
+          {appsMenu}
+          {strip.trailing.map(tab)}
         </TabList>
         {pages.map(({ id, Component }) => (
           <TabPanel key={id} value={id}>

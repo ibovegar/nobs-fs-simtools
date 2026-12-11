@@ -56,8 +56,8 @@ library. Style: single quotes, no semicolons, 2-space indent, 100 cols (`pnpm fo
   or named colours. If no token fits (e.g. a stronger hover tint), add one to the toolkit
   theme (a palette colour in `theme/themes.ts` for every colour theme, its role in
   `theme/tokens.ts` + `cssVars.ts`, alpha variants derived there like `--accent-dim`) and use
-  that. The one exception: a brand mark keeps its own colours (the CursorCloak logo on the
-  Mouse tab, pages/Mouse/cursorCloakIcon.ts). All colour themes are dark (no light mode) and share the pink accent (`--accent`).
+  that. The one exception: a brand mark keeps its own colours (the CursorCloak logo in the
+  apps menu, pages/Mouse/cursorCloakIcon.ts). All colour themes are dark (no light mode) and share the pink accent (`--accent`).
 - **Composition**: shells own surface + layout (`Card`, `Section`, `Stack`), content
   components don't. Compound components share state through context (`Tabs`/`Tab`/`TabPanel`,
   `Field` → `TextInput`/`Stepper` ids).
@@ -128,7 +128,10 @@ dev/                browser dev harness (`pnpm dev`): same tree with a mock sim 
                     mockRoutes: sample flight plans in the sim's shapes;
                     mockRoutePath: the flown path, built with the In flight domain;
                     mockAirports: airports + made-up METARs for search / nearest)
-App.tsx             tab shell: renders a tab per page and remembers the active one. Each page
+App.tsx             tab shell: renders a tab per page and remembers the active one; pages with
+                    `appsMenu` (companion apps) get no tab but are listed in the apps menu
+                    (components/AppsMenu, before the icon-only tabs; pages/pageLayout: tabStrip,
+                    appsMenuItems, openablePages). Each page
                     scrolls in a ScrollArea under a fixed PageHeaderArea: a page puts its
                     sub-tabs in <PageHeader> so they don't scroll. Renders nothing while the
                     panel is closed
@@ -213,11 +216,11 @@ pages/
                     types, setup, format,
                     profiles/ (takeoff data per aircraft id, takeoffProfile(id);
                     docs/takeoff-profiles.md)
-  Mouse/            Mouse.tsx (+ cursorCloakIcon: the app's full-colour logo, the tab icon):
-                    the Nobs CursorCloak app (../nobs-fs-cursorcloak, a separate
-                    Windows app; optional): connected badge, then DeadzoneCard + FilterOptionsCard. Its tab shows only while
-                    the app runs (needsCursorCloak in pageRegistry; App filters with visiblePages
-                    and useCursorCloakRunning: a probe every 5 s while the panel is open).
+  Mouse/            Mouse.tsx (+ cursorCloakIcon: the app's full-colour logo): the Nobs
+                    CursorCloak app (../nobs-fs-cursorcloak, a separate Windows app; optional):
+                    connected badge, then DeadzoneCard + FilterOptionsCard. An apps-menu page
+                    (no tab), openable only while the app runs (needsCursorCloak; App probes it
+                    with useCursorCloakRunning every 5 s while the panel is open).
                     The only page that talks to something other than the sim: the app's
                     localhost API (http://127.0.0.1:47815), polled only while the page is open
     hooks/          useCursorCloakRunning (used by App), useCursorCloak (10 Hz while
@@ -243,7 +246,8 @@ diagnostics/        logLine (a short in-memory log, also to the console) and cra
                     App wraps each page in an ErrorBoundary that shows PageCrash (the
                     error + recent log) instead of blanking the panel (the sim has no
                     console). Log steps that can fail in the sim (e.g. flight plan loads)
-components/         views shared by 2+ pages: PageCrash (a crashed page's error screen),
+components/         views shared by 2+ pages (or by App): AppsMenu (the tab strip's apps button
+                    and its popover), PageCrash (a crashed page's error screen),
                     SimValueField (live sim value or manual entry),
                     FieldButton (the small accent button inside a field: a Stepper's or a
                     TextInput's endAdornment), SimFillButton (a FieldButton: "fill from the

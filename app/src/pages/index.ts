@@ -19,6 +19,12 @@ export { Info } from './Info'
 export { Mouse, useCursorCloakRunning } from './Mouse'
 export { Notes } from './Notes'
 export { Planning } from './Planning'
+export {
+  type AppsMenuItem,
+  appsMenuItems,
+  openablePages,
+  type TabStrip,
+  tabStrip,
+} from './pageLayout'
 export { PAGES, type PageDefinition } from './pageRegistry'
 export { Settings } from './Settings'
-export { visiblePages } from './visiblePages'
