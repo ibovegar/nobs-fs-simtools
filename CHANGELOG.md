@@ -8,9 +8,8 @@ All notable changes to this project are documented here. The format is based on
 
 ### Added
 
-- **Mouse**: a *Turn the mouse off* card for Nobs CursorCloak 0.3.0: turn the mouse on the rig
-  off by a HOTAS or yoke button or when idle, pick the wake button, and turn the mouse on or off
-  from the panel with the VR controllers.
+- **Mouse**: *Filter inside MSFS (VR)*, the VR layer of Nobs CursorCloak 0.3.0, which holds the
+  rig's vibration back inside the sim; its switch shows whether it is filtering.
 
 ### Fixed
 

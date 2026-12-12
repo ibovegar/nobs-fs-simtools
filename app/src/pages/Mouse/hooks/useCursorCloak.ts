@@ -89,11 +89,5 @@ export function useCursorCloak() {
 
   const calibrate = () => send('/api/calibrate')
 
-  /** Turn the mouse off (the app does only when it may be) or back on. */
-  const setMouseOff = (off: boolean) => send('/api/mouse', { off })
-
-  /** The next button pressed on a game controller (within 10 s) becomes the wake button. */
-  const pickWakeButton = () => send('/api/wake-button/pick')
-
-  return { connection, status, updateSettings, calibrate, setMouseOff, pickWakeButton }
+  return { connection, status, updateSettings, calibrate }
 }

@@ -1,9 +1,16 @@
 import { Card, Field, Stack, Stepper, Switch } from '@nobs/ui'
-import type { CloakLimits, CloakSettings } from '~/pages/Mouse/domain'
+import {
+  type CloakLimits,
+  type CloakSettings,
+  type VrLayerState,
+  vrLayerHint,
+} from '~/pages/Mouse/domain'
 
 interface FilterOptionsCardProps {
   settings: CloakSettings
   limits: CloakLimits
+  /** The app's VR layer, undefined from an app without one (its switch is then hidden). */
+  vrLayer: VrLayerState | undefined
   onChange: (patch: Partial<CloakSettings>) => void
 }
 
@@ -14,7 +21,7 @@ const RECENTRE_HELP =
 
 /** The filter's other settings, as in the CursorCloak window. */
 export function FilterOptionsCard(props: FilterOptionsCardProps) {
-  const { settings, limits, onChange } = props
+  const { settings, limits, vrLayer, onChange } = props
 
   return (
     <Card title="Filter">
@@ -31,6 +38,14 @@ export function FilterOptionsCard(props: FilterOptionsCardProps) {
           checked={settings.simOnly}
           onChange={(simOnly) => onChange({ simOnly })}
         />
+        {vrLayer !== undefined && (
+          <Switch
+            label="Filter inside MSFS (VR)"
+            hint={vrLayerHint(settings.vrLayer ? vrLayer : 'off')}
+            checked={settings.vrLayer}
+            onChange={(on) => onChange({ vrLayer: on })}
+          />
+        )}
         <Switch
           label="Let everything through while a button is held"
           hint="For dragging knobs, levers and the camera."
