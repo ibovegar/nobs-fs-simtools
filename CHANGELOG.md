@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.15.3] - 2026-12-12
+
 ### Changed
 
 - **Mouse**: for Nobs CursorCloak 0.4, which works only inside MSFS in VR: *Only while MSFS is in
