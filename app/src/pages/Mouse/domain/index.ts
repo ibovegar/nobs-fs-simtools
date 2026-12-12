@@ -13,8 +13,6 @@ export {
   type StateView,
   stateView,
   type TrailPoint,
-  type VrLayerState,
-  vrLayerHint,
   withSettings,
 } from './cursorCloak'
 export {

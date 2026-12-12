@@ -4,7 +4,6 @@ import {
   connectionBadge,
   parseCloakStatus,
   stateView,
-  vrLayerHint,
   withSettings,
 } from './cursorCloak'
 
@@ -115,25 +114,5 @@ describe('calibrateLabel', () => {
     expect(calibrateLabel({ ...status, calibrating: true, calibrationRemainingMs: 0 })).toBe(
       'Measuring… 1 s, hands off',
     )
-  })
-})
-
-describe('the VR layer (CursorCloak 0.3.0)', () => {
-  it('reads its state and setting, and leaves them out for an older app', () => {
-    const status = parseCloakStatus({
-      ...ANSWER,
-      vrLayer: 'filtering',
-      settings: { ...ANSWER.settings, vrLayer: true },
-    })
-    expect(status?.vrLayer).toBe('filtering')
-    expect(status?.settings.vrLayer).toBe(true)
-    expect(parseCloakStatus(ANSWER)?.vrLayer).toBeUndefined()
-    expect(parseCloakStatus({ ...ANSWER, vrLayer: 'dancing' })?.vrLayer).toBeUndefined()
-  })
-
-  it('says what it does now', () => {
-    expect(vrLayerHint('filtering')).toContain('Filtering inside MSFS')
-    expect(vrLayerHint('waiting')).toContain('Restart MSFS')
-    expect(vrLayerHint('off')).toContain('every movement')
   })
 })

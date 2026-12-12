@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+
+- **Mouse**: for Nobs CursorCloak 0.4, which works only inside MSFS in VR: *Only while MSFS is in
+  front* and *Filter inside MSFS (VR)* are gone, and the page says when it waits for MSFS in VR.
+
 ## [0.15.2] - 2026-12-12
 
 ### Added

@@ -39,7 +39,6 @@ export function Mouse() {
       <FilterOptionsCard
         settings={status.settings}
         limits={status.limits}
-        vrLayer={status.vrLayer}
         onChange={updateSettings}
       />
     </Container>

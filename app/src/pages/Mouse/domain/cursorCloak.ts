@@ -12,22 +12,13 @@ export type CloakState = 'off' | 'paused' | 'holding' | 'following'
 
 export interface CloakSettings {
   enabled: boolean
-  simOnly: boolean
   /** The deadzone ring's radius, px of mouse movement. */
   radiusPx: number
   hideAfterMs: number
   recentreMs: number
   passWhileButtonHeld: boolean
   startWithWindows: boolean
-  /** Filter inside MSFS too, with the app's OpenXR layer (VR). */
-  vrLayer: boolean
 }
-
-/**
- * The app's VR layer (CursorCloak 0.3.0 and later): off (the setting), waiting (MSFS isn't in VR
- * yet), filtering (inside MSFS), failed (loaded, but it couldn't reach the sim's mouse input).
- */
-export type VrLayerState = 'off' | 'waiting' | 'filtering' | 'failed'
 
 export interface CloakLimits {
   radiusMin: number
@@ -60,8 +51,6 @@ export interface CloakStatus {
   limits: CloakLimits
   /** Oldest first. */
   trail: TrailPoint[]
-  /** Undefined from an app without the VR layer (before 0.3.0). */
-  vrLayer: VrLayerState | undefined
 }
 
 export type CloakConnection = 'connecting' | 'connected' | 'offline'
@@ -84,7 +73,6 @@ const isObject = (v: unknown): v is Json => typeof v === 'object' && v !== null
 const num = (v: unknown, fallback: number) =>
   typeof v === 'number' && Number.isFinite(v) ? v : fallback
 const bool = (v: unknown, fallback: boolean) => (typeof v === 'boolean' ? v : fallback)
-const VR_LAYER_STATES: readonly VrLayerState[] = ['off', 'waiting', 'filtering', 'failed']
 
 function parseTrail(value: unknown): TrailPoint[] {
   if (!Array.isArray(value)) return []
@@ -115,13 +103,11 @@ export function parseCloakStatus(json: unknown): CloakStatus | undefined {
     calibrationResult: typeof json.calibrationResult === 'string' ? json.calibrationResult : null,
     settings: {
       enabled: bool(s.enabled, true),
-      simOnly: bool(s.simOnly, true),
       radiusPx: num(s.radiusPx, 12),
       hideAfterMs: num(s.hideAfterMs, 800),
       recentreMs: num(s.recentreMs, 250),
       passWhileButtonHeld: bool(s.passWhileButtonHeld, true),
       startWithWindows: bool(s.startWithWindows, false),
-      vrLayer: bool(s.vrLayer, false),
     },
     limits: {
       radiusMin: num(l.radiusMin, DEFAULT_LIMITS.radiusMin),
@@ -133,7 +119,6 @@ export function parseCloakStatus(json: unknown): CloakStatus | undefined {
       recentreMax: num(l.recentreMax, DEFAULT_LIMITS.recentreMax),
     },
     trail: parseTrail(json.trail),
-    vrLayer: VR_LAYER_STATES.find((x) => x === json.vrLayer),
   }
 }
 
@@ -182,7 +167,7 @@ export function stateView(state: CloakState): StateView {
       return {
         tone: 'neutral',
         label: 'Waiting',
-        description: 'Filtering starts when MSFS is the window in front.',
+        description: 'Waiting for MSFS in VR: the filter works only inside the sim.',
       }
     default:
       return {
@@ -190,20 +175,6 @@ export function stateView(state: CloakState): StateView {
         label: 'Off',
         description: 'The filter is off: the mouse is never touched.',
       }
-  }
-}
-
-/** The VR layer's switch hint: what it does now (as in the CursorCloak window). */
-export function vrLayerHint(state: VrLayerState): string {
-  switch (state) {
-    case 'filtering':
-      return 'Filtering inside MSFS: the sim gets only what passes the ring.'
-    case 'failed':
-      return "Loaded in MSFS, but it couldn't reach the sim's mouse input (see the app's log)."
-    case 'off':
-      return 'Off: in VR, MSFS sees every movement.'
-    default:
-      return "Starts with MSFS's VR (an OpenXR layer). Restart MSFS after turning it on."
   }
 }
 
