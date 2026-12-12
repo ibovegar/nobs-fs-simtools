@@ -10,6 +10,9 @@ export const CURSOR_CLOAK_URL = 'http://127.0.0.1:47815'
 
 export type CloakState = 'off' | 'paused' | 'holding' | 'following'
 
+/** When the app turns the mouse off: never, by the wake button, or also after idle time. */
+export type MouseOffMode = 'never' | 'button' | 'idle'
+
 export interface CloakSettings {
   enabled: boolean
   simOnly: boolean
@@ -19,6 +22,33 @@ export interface CloakSettings {
   recentreMs: number
   passWhileButtonHeld: boolean
   startWithWindows: boolean
+  mouseOff: MouseOffMode
+  /** In 'idle' mode: off after this long without a deliberate move. */
+  mouseOffAfterMs: number
+  /** The wake button's controller, as the app knows it ("" for none). */
+  wakeDeviceName: string
+  /** The wake button's number on that controller, 0 for none. */
+  wakeButton: number
+}
+
+/** The app's helper (admin rights, to turn the mouse off). */
+export type HelperState = 'unused' | 'missing' | 'starting' | 'ready' | 'failed'
+
+/** Turning the mouse off: what the app says (CursorCloak 0.3.0 and later). */
+export interface CloakMouse {
+  /** The mouse is turned off now. */
+  off: boolean
+  helper: HelperState
+  /** The one-time admin setup was done (in the app's window). */
+  helperInstalled: boolean
+  helperError: string | null
+  /** Why the mouse can't be turned off now; null when it can (or the feature is off). */
+  blocker: string | null
+  /** The wake button's controller is connected. */
+  wakePresent: boolean
+  /** Listening for the button to pick. */
+  picking: boolean
+  pickRemainingMs: number
 }
 
 export interface CloakLimits {
@@ -30,6 +60,8 @@ export interface CloakLimits {
   hideAfterMax: number
   recentreMin: number
   recentreMax: number
+  mouseOffAfterMin: number
+  mouseOffAfterMax: number
 }
 
 /** A recent movement: its offset from the deadzone's centre (px), passed or held, age (ms). */
@@ -52,6 +84,8 @@ export interface CloakStatus {
   limits: CloakLimits
   /** Oldest first. */
   trail: TrailPoint[]
+  /** Undefined from an app that can't turn the mouse off (before 0.3.0). */
+  mouse: CloakMouse | undefined
 }
 
 export type CloakConnection = 'connecting' | 'connected' | 'offline'
@@ -64,9 +98,13 @@ const DEFAULT_LIMITS: CloakLimits = {
   hideAfterMax: 5000,
   recentreMin: 50,
   recentreMax: 2000,
+  mouseOffAfterMin: 1000,
+  mouseOffAfterMax: 30000,
 }
 
 const STATES: readonly CloakState[] = ['off', 'paused', 'holding', 'following']
+const MOUSE_OFF_MODES: readonly MouseOffMode[] = ['never', 'button', 'idle']
+const HELPER_STATES: readonly HelperState[] = ['unused', 'missing', 'starting', 'ready', 'failed']
 
 type Json = Record<string, unknown>
 
@@ -74,6 +112,22 @@ const isObject = (v: unknown): v is Json => typeof v === 'object' && v !== null
 const num = (v: unknown, fallback: number) =>
   typeof v === 'number' && Number.isFinite(v) ? v : fallback
 const bool = (v: unknown, fallback: boolean) => (typeof v === 'boolean' ? v : fallback)
+const str = (v: unknown, fallback: string) => (typeof v === 'string' ? v : fallback)
+const strOrNull = (v: unknown) => (typeof v === 'string' && v !== '' ? v : null)
+
+function parseMouse(value: unknown): CloakMouse | undefined {
+  if (!isObject(value)) return undefined
+  return {
+    off: bool(value.off, false),
+    helper: HELPER_STATES.find((x) => x === value.helper) ?? 'unused',
+    helperInstalled: bool(value.helperInstalled, false),
+    helperError: strOrNull(value.helperError),
+    blocker: strOrNull(value.blocker),
+    wakePresent: bool(value.wakePresent, false),
+    picking: bool(value.picking, false),
+    pickRemainingMs: num(value.pickRemainingMs, 0),
+  }
+}
 
 function parseTrail(value: unknown): TrailPoint[] {
   if (!Array.isArray(value)) return []
@@ -110,6 +164,10 @@ export function parseCloakStatus(json: unknown): CloakStatus | undefined {
       recentreMs: num(s.recentreMs, 250),
       passWhileButtonHeld: bool(s.passWhileButtonHeld, true),
       startWithWindows: bool(s.startWithWindows, false),
+      mouseOff: MOUSE_OFF_MODES.find((x) => x === s.mouseOff) ?? 'never',
+      mouseOffAfterMs: num(s.mouseOffAfterMs, 3000),
+      wakeDeviceName: str(s.wakeDeviceName, '') || str(s.wakeDevice, ''),
+      wakeButton: num(s.wakeButton, 0),
     },
     limits: {
       radiusMin: num(l.radiusMin, DEFAULT_LIMITS.radiusMin),
@@ -119,8 +177,11 @@ export function parseCloakStatus(json: unknown): CloakStatus | undefined {
       hideAfterMax: num(l.hideAfterMax, DEFAULT_LIMITS.hideAfterMax),
       recentreMin: num(l.recentreMin, DEFAULT_LIMITS.recentreMin),
       recentreMax: num(l.recentreMax, DEFAULT_LIMITS.recentreMax),
+      mouseOffAfterMin: num(l.mouseOffAfterMin, DEFAULT_LIMITS.mouseOffAfterMin),
+      mouseOffAfterMax: num(l.mouseOffAfterMax, DEFAULT_LIMITS.mouseOffAfterMax),
     },
     trail: parseTrail(json.trail),
+    mouse: parseMouse(json.mouse),
   }
 }
 
@@ -178,6 +239,58 @@ export function stateView(state: CloakState): StateView {
         description: 'The filter is off: the mouse is never touched.',
       }
   }
+}
+
+/** The mouse-off card's badge and line: is the mouse on or off now, and why it stays on. */
+export function mouseNowView(settings: CloakSettings, mouse: CloakMouse): StateView {
+  if (mouse.off) {
+    return {
+      tone: 'warning',
+      label: 'Mouse off',
+      description: 'The mouse is off: MSFS sees no movement at all. The wake button turns it on.',
+    }
+  }
+  if (settings.mouseOff === 'never') {
+    return { tone: 'neutral', label: 'Mouse on', description: 'The mouse is never turned off.' }
+  }
+  if (mouse.blocker !== null) {
+    return { tone: 'neutral', label: 'Mouse on', description: `It stays on: ${mouse.blocker}` }
+  }
+  const seconds = Math.round(settings.mouseOffAfterMs / 1000)
+  return {
+    tone: 'success',
+    label: 'Mouse on',
+    description:
+      settings.mouseOff === 'idle'
+        ? `Turns off after ${seconds} s without a deliberate move, or by the wake button.`
+        : 'The wake button turns it off.',
+  }
+}
+
+/** The wake button, as the pilot knows it. */
+export function wakeButtonText(settings: CloakSettings, mouse: CloakMouse): string {
+  if (mouse.picking) return 'Press the button on your controller now.'
+  if (settings.wakeButton <= 0)
+    return 'None yet: press Pick, then the button on your HOTAS or yoke.'
+  const name = settings.wakeDeviceName || 'Controller'
+  return `${name}: button ${settings.wakeButton}${mouse.wakePresent ? '' : ' (not connected)'}`
+}
+
+/** The pick button's label: the countdown while it listens. */
+export function pickLabel(settings: CloakSettings, mouse: CloakMouse): string {
+  if (mouse.picking) return `Listening… ${Math.max(1, Math.ceil(mouse.pickRemainingMs / 1000))} s`
+  return settings.wakeButton > 0 ? 'Change' : 'Pick'
+}
+
+/** The admin helper, when it needs the pilot (else undefined): set up on the desktop. */
+export function helperNotice(mouse: CloakMouse): string | undefined {
+  if (!mouse.helperInstalled) {
+    return 'Needs a one-time setup with admin rights: press Set up in the CursorCloak window on the desktop.'
+  }
+  if (mouse.helper === 'failed') {
+    return `The helper didn't start${mouse.helperError ? `: ${mouse.helperError}` : ''}. See the CursorCloak window.`
+  }
+  return undefined
 }
 
 /** The calibrate button's label: the countdown while it measures. */

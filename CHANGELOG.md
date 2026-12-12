@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+
+- **Mouse**: a *Turn the mouse off* card for Nobs CursorCloak 0.3.0: turn the mouse on the rig
+  off by a HOTAS or yoke button or when idle, pick the wake button, and turn the mouse on or off
+  from the panel with the VR controllers.
+
 ## [0.15.1] - 2026-12-11
 
 ### Fixed
