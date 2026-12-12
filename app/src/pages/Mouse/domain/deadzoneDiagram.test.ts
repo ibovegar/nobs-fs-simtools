@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DIAGRAM_C, DISC_R, deadzoneDiagram, radiusAtPoint } from './deadzoneDiagram'
+import { DIAGRAM_C, DIAGRAM_SIZE, DISC_R, deadzoneDiagram, radiusAtPoint } from './deadzoneDiagram'
 
 describe('deadzoneDiagram', () => {
   it('draws the ring to scale: its radius is proportional to the deadzone', () => {
@@ -8,6 +8,14 @@ describe('deadzoneDiagram', () => {
     expect(small.ringR).toBeCloseTo(DISC_R / 5)
     expect(big.ringR).toBeCloseTo(small.ringR * 2)
     expect(small.label).toBe('10 px')
+  })
+
+  it('puts the radius under the ring, or inside it when the ring is near the edge', () => {
+    const small = deadzoneDiagram(10, 0, [], 50)
+    expect(small.labelY).toBeGreaterThan(DIAGRAM_C + small.ringR)
+    const largest = deadzoneDiagram(50, 0, [], 50)
+    expect(largest.labelY).toBeLessThan(DIAGRAM_C + largest.ringR)
+    expect(largest.labelY + 8).toBeLessThanOrEqual(DIAGRAM_SIZE)
   })
 
   it('puts scale rings every 10 px inside the edge', () => {

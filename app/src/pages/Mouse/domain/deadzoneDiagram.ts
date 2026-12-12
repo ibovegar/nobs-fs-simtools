@@ -13,6 +13,15 @@ export const DISC_R = 120
 export const TRAIL_MS = 700
 /** Scale rings every this many px of movement. */
 const GRID_STEP_PX = 10
+/** The radius label: its distance from the ring to its centre, and half its height. */
+const LABEL_GAP = 16
+const LABEL_HALF_H = 8
+
+/** Under the ring; inside it, above its bottom, when under it would leave the drawing. */
+function labelCentre(ringR: number): number {
+  const below = DIAGRAM_C + ringR + LABEL_GAP
+  return below + LABEL_HALF_H <= DIAGRAM_SIZE ? below : DIAGRAM_C + ringR - LABEL_GAP
+}
 
 export interface DiagramDot {
   x: number
@@ -38,8 +47,9 @@ export interface DeadzoneDiagramModel {
   grid: DiagramGridRing[]
   /** Oldest first; the last is the newest, drawn larger. */
   dots: DiagramDot[]
-  /** The radius as text, under the ring. */
+  /** The radius as text, under the ring (inside it, above its bottom, when that would be cut off). */
   label: string
+  /** The label's centre. */
   labelY: number
 }
 
@@ -85,7 +95,7 @@ export function deadzoneDiagram(
     grid,
     dots,
     label: `${Math.round(radiusPx)} px`,
-    labelY: DIAGRAM_C + ringR + 16,
+    labelY: labelCentre(ringR),
   }
 }
 

@@ -12,6 +12,11 @@ All notable changes to this project are documented here. The format is based on
   off by a HOTAS or yoke button or when idle, pick the wake button, and turn the mouse on or off
   from the panel with the VR controllers.
 
+### Fixed
+
+- **Mouse**: with a large deadzone, its size ("50 px") was cut off under the diagram: it now
+  moves inside the ring.
+
 ## [0.15.1] - 2026-12-11
 
 ### Fixed
