@@ -38,6 +38,14 @@
   stroke-width: 2.5;
 }
 
+/* The ring in use now, when it has grown in turbulence: lighter, around the set one. */
+.zoneNow {
+  fill: none;
+  stroke: var(--accent);
+  stroke-opacity: 0.6;
+  stroke-width: 1.5;
+}
+
 .handle {
   fill: var(--accent);
 }

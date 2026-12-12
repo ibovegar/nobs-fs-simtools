@@ -39,6 +39,7 @@ export function Mouse() {
       <FilterOptionsCard
         settings={status.settings}
         limits={status.limits}
+        turbulence={status.turbulence}
         onChange={updateSettings}
       />
     </Container>

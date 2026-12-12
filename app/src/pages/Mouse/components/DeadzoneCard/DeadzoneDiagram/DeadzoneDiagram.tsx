@@ -123,6 +123,9 @@ export function DeadzoneDiagram(props: DeadzoneDiagramProps) {
           </text>
         ))}
         <circle className={styles.zone} cx={DIAGRAM_C} cy={DIAGRAM_C} r={model.ringR} />
+        {model.nowR !== undefined && (
+          <circle className={styles.zoneNow} cx={DIAGRAM_C} cy={DIAGRAM_C} r={model.nowR} />
+        )}
         {peak}
         {model.dots.map((dot, i) => (
           <circle

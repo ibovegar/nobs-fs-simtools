@@ -42,6 +42,8 @@ export interface DeadzoneDiagramModel {
   ringR: number
   /** The ring's handle (bottom right, on the ring). */
   handle: { x: number; y: number }
+  /** The ring in use now when it has grown in turbulence (drawing units), else undefined. */
+  nowR: number | undefined
   /** The vibration peak's dashed ring; undefined when nothing shook. */
   peakR: number | undefined
   grid: DiagramGridRing[]
@@ -69,9 +71,13 @@ export function deadzoneDiagram(
   vibrationPx: number,
   trail: readonly TrailPoint[],
   rangePx: number,
+  /** The ring in use now (grown in turbulence); drawn when wider than radiusPx. */
+  radiusNowPx: number = radiusPx,
 ): DeadzoneDiagramModel {
   const unitsPerPx = DISC_R / Math.max(1, rangePx)
   const ringR = clamp(radiusPx, 0, rangePx) * unitsPerPx
+  const grown = radiusNowPx > radiusPx
+  const nowR = grown ? clamp(radiusNowPx, 0, rangePx) * unitsPerPx : undefined
   const grid: DiagramGridRing[] = []
   for (let px = GRID_STEP_PX; px < rangePx; px += GRID_STEP_PX) {
     grid.push({ r: px * unitsPerPx, label: String(px) })
@@ -94,8 +100,11 @@ export function deadzoneDiagram(
     peakR: vibrationPx > 0.2 ? Math.min(rangePx, vibrationPx) * unitsPerPx : undefined,
     grid,
     dots,
-    label: `${Math.round(radiusPx)} px`,
-    labelY: labelCentre(ringR),
+    nowR,
+    label: grown
+      ? `${Math.round(radiusPx)} → ${Math.round(radiusNowPx)} px`
+      : `${Math.round(radiusPx)} px`,
+    labelY: labelCentre(nowR ?? ringR),
   }
 }
 

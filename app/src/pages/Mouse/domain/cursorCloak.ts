@@ -18,6 +18,10 @@ export interface CloakSettings {
   recentreMs: number
   passWhileButtonHeld: boolean
   startWithWindows: boolean
+  /** The ring grows with turbulence (CursorCloak 0.5 and later). */
+  adaptive: boolean
+  /** Steady aim: 0 off, up to 100 %. */
+  smoothingPct: number
 }
 
 export interface CloakLimits {
@@ -42,6 +46,10 @@ export interface TrailPoint {
 export interface CloakStatus {
   version: string
   state: CloakState
+  /** The ring in use now, px: the set one, or wider in turbulence. */
+  radiusNowPx: number
+  /** The app grows the ring and smooths the aim (CursorCloak 0.5 and later): show their settings. */
+  turbulence: boolean
   /** The largest shake of the last ~2 s while holding, px. */
   vibrationPx: number
   calibrating: boolean
@@ -98,6 +106,8 @@ export function parseCloakStatus(json: unknown): CloakStatus | undefined {
     version: typeof json.version === 'string' ? json.version : '',
     state,
     vibrationPx: num(json.vibrationPx, 0),
+    radiusNowPx: num(json.radiusNowPx, num(s.radiusPx, 12)),
+    turbulence: typeof s.adaptive === 'boolean',
     calibrating: bool(json.calibrating, false),
     calibrationRemainingMs: num(json.calibrationRemainingMs, 0),
     calibrationResult: typeof json.calibrationResult === 'string' ? json.calibrationResult : null,
@@ -108,6 +118,8 @@ export function parseCloakStatus(json: unknown): CloakStatus | undefined {
       recentreMs: num(s.recentreMs, 250),
       passWhileButtonHeld: bool(s.passWhileButtonHeld, true),
       startWithWindows: bool(s.startWithWindows, false),
+      adaptive: bool(s.adaptive, false),
+      smoothingPct: num(s.smoothingPct, 0),
     },
     limits: {
       radiusMin: num(l.radiusMin, DEFAULT_LIMITS.radiusMin),

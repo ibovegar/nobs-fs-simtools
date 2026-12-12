@@ -116,3 +116,20 @@ describe('calibrateLabel', () => {
     )
   })
 })
+
+describe('growing the ring and steady aim (CursorCloak 0.5)', () => {
+  it('reads them, and hides them for an older app', () => {
+    const status = parseCloakStatus({
+      ...ANSWER,
+      radiusNowPx: 22,
+      settings: { ...ANSWER.settings, adaptive: true, smoothingPct: 30 },
+    })
+    expect(status?.turbulence).toBe(true)
+    expect(status?.settings.adaptive).toBe(true)
+    expect(status?.settings.smoothingPct).toBe(30)
+    expect(status?.radiusNowPx).toBe(22)
+    const older = parseCloakStatus(ANSWER)
+    expect(older?.turbulence).toBe(false)
+    expect(older?.radiusNowPx).toBe(12)
+  })
+})

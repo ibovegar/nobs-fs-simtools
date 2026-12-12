@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+
+- **Mouse**: for Nobs CursorCloak 0.5: *Grow the ring in turbulence* and *Steady aim* in the
+  Filter card, and the diagram shows the ring in use when turbulence has grown it ("12 → 22 px").
+
 ## [0.15.3] - 2026-12-12
 
 ### Changed

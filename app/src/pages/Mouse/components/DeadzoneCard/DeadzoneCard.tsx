@@ -32,7 +32,14 @@ export function DeadzoneCard(props: DeadzoneCardProps) {
   const [dragRadius, setDragRadius] = useState<number | undefined>(undefined)
   const { settings, limits } = status
   const radius = dragRadius ?? settings.radiusPx
-  const model = deadzoneDiagram(radius, status.vibrationPx, status.trail, limits.rangePx)
+  // While dragging, only the ring being set (the grown one would hide where it goes).
+  const model = deadzoneDiagram(
+    radius,
+    status.vibrationPx,
+    status.trail,
+    limits.rangePx,
+    dragRadius === undefined ? status.radiusNowPx : radius,
+  )
   const state = stateView(status.state)
   const stateBadge = (
     <Badge tone={state.tone} dot pulse>

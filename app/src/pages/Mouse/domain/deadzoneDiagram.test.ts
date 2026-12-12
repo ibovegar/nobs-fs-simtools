@@ -58,3 +58,17 @@ describe('radiusAtPoint', () => {
     expect(radiusAtPoint(DIAGRAM_C + 1000, DIAGRAM_C, 50, 1, 50)).toBe(50)
   })
 })
+
+describe('the ring grown in turbulence', () => {
+  it('is drawn around the set ring, and labelled with both', () => {
+    const model = deadzoneDiagram(10, 0, [], 50, 22)
+    expect(model.nowR).toBeCloseTo((22 * DISC_R) / 50)
+    expect(model.label).toBe('10 → 22 px')
+    expect(model.labelY).toBeGreaterThan(DIAGRAM_C + (model.nowR ?? 0))
+  })
+
+  it('is not drawn while the ring is its set size', () => {
+    expect(deadzoneDiagram(10, 0, [], 50, 10).nowR).toBeUndefined()
+    expect(deadzoneDiagram(10, 0, [], 50).label).toBe('10 px')
+  })
+})
