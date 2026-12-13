@@ -6,9 +6,17 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.16.2] - 2026-12-13
+
 ### Changed
 
 - **Apps menu**: CursorCloak has its new logo (the mouse, as in the Windows tray).
+- **Tabs**: the Settings and apps icons are bigger, and the selected tab's line is thicker.
+
+### Fixed
+
+- **Tabs**: no gap between the tabs and the line under the tab bar in the sim; hovering a tab
+  now fills the bar's full height.
 
 ## [0.16.1] - 2026-12-13
 
