@@ -57,10 +57,10 @@
 }
 
 /* The bar's height and icons: between the toolkit's small and medium sizes (a low bar, but
-   icons big enough to read and hit in VR). Set through the toolkit's --tab-h, which gives the
-   tab and its icon and label the same fixed height, so the selected underline sits on the
-   bar's bottom edge in the sim too. The apps button is as tall (AppsMenu.module.css). Tabs are
-   at least this wide (icon-only tabs stay square). */
+   icons big enough to read and hit in VR). Set through the toolkit's --tab-h, the tabs'
+   minimum height (they stretch to the bar, so the selected underline sits on its bottom
+   edge). The apps button is as tall (AppsMenu.module.css). Tabs are at least this wide
+   (icon-only tabs stay square). */
 .app .tabList.tabList > [role="tab"] {
   --tab-h: calc(var(--control-h) * 0.7);
   min-width: var(--tab-h);
@@ -69,4 +69,13 @@
 .app .tabList.tabList svg {
   width: calc(var(--icon-size) * 0.85);
   height: calc(var(--icon-size) * 0.85);
+}
+
+/* Icon-only tabs (Settings) and the apps button: no label beside the icon, so the icon is the
+   whole target and draws at the full icon size (it looked tiny in the sim at the labelled
+   tabs' size). */
+.app .tabList.tabList [data-icon-only] svg,
+.app .tabList.tabList [aria-haspopup] svg {
+  width: var(--icon-size);
+  height: var(--icon-size);
 }
