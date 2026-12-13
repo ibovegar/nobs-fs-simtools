@@ -83,8 +83,11 @@
   background: transparent;
 }
 
-/* The logo: CSS beats the SVG's width/height attributes, so it scales with the UI. */
+/* The logo (an icon, or a picture): CSS beats the SVG's width/height attributes, so it scales
+   with the UI. */
 .rowIcon {
+  display: block;
+  flex: none;
   width: calc(24px * var(--ui-scale));
   height: calc(24px * var(--ui-scale));
   margin-right: var(--sp-2);

@@ -8,6 +8,8 @@ export interface AppsMenuEntry {
   id: string
   label: string
   icon: IconData
+  /** Its logo as a picture (an <img>, safe in the sim's browser), shown instead of the icon. */
+  logo?: string
   /** It can be opened now (its app runs); else it is shown greyed out. */
   available: boolean
 }
@@ -95,7 +97,11 @@ function AppsMenuRow(props: AppsMenuRowProps) {
       disabled={!item.available}
       onClick={() => onChoose(item.id)}
     >
-      <Icon icon={item.icon} size={24} className={styles.rowIcon} />
+      {item.logo ? (
+        <img src={item.logo} alt="" className={styles.rowIcon} />
+      ) : (
+        <Icon icon={item.icon} size={24} className={styles.rowIcon} />
+      )}
       <Typography component="span" color="bright" noWrap>
         {item.label}
       </Typography>

@@ -57,7 +57,7 @@ library. Style: single quotes, no semicolons, 2-space indent, 100 cols (`pnpm fo
   theme (a palette colour in `theme/themes.ts` for every colour theme, its role in
   `theme/tokens.ts` + `cssVars.ts`, alpha variants derived there like `--accent-dim`) and use
   that. The one exception: a brand mark keeps its own colours (the CursorCloak logo in the
-  apps menu, pages/Mouse/cursorCloakIcon.ts). All colour themes are dark (no light mode) and share the pink accent (`--accent`).
+  apps menu, pages/Mouse/cursorCloakLogo: a PNG copied from the app). All colour themes are dark (no light mode) and share the pink accent (`--accent`).
 - **Composition**: shells own surface + layout (`Card`, `Section`, `Stack`), content
   components don't. Compound components share state through context (`Tabs`/`Tab`/`TabPanel`,
   `Field` → `TextInput`/`Stepper` ids).
@@ -216,7 +216,7 @@ pages/
                     types, setup, format,
                     profiles/ (takeoff data per aircraft id, takeoffProfile(id);
                     docs/takeoff-profiles.md)
-  Mouse/            Mouse.tsx (+ cursorCloakIcon: the app's full-colour logo): the Nobs
+  Mouse/            Mouse.tsx (+ cursorCloakLogo: the app's logo, a PNG): the Nobs
                     CursorCloak app (../nobs-fs-cursorcloak, a separate Windows app; optional):
                     DeadzoneCard (titled CursorCloak; its live state badge is the sign it
                     is connected) + FilterOptionsCard, or one "Not running" card. An apps-menu page

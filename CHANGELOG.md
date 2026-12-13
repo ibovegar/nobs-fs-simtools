@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+
+- **Apps menu**: CursorCloak has its new logo (the mouse, as in the Windows tray).
+
 ## [0.16.1] - 2026-12-13
 
 ### Fixed

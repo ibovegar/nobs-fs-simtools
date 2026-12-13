@@ -28,6 +28,8 @@ export interface AppsMenuItem {
   id: string
   label: string
   icon: IconData
+  /** Its logo as a picture, shown instead of the icon. */
+  logo?: string
   /** Its app runs: the item opens its page. */
   available: boolean
 }
@@ -41,7 +43,7 @@ export function appsMenuItems(
   for (const page of pages) {
     if (!page.appsMenu) continue
     const available = !page.needsCursorCloak || cursorCloakRunning
-    items.push({ id: page.id, label: page.label, icon: page.icon, available })
+    items.push({ id: page.id, label: page.label, icon: page.icon, logo: page.logo, available })
   }
   return items
 }

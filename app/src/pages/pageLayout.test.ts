@@ -13,7 +13,7 @@ const page = (id: string, extra: Partial<PageDefinition> = {}): PageDefinition =
 const PAGES = [
   page('info'),
   page('notes'),
-  page('mouse', { needsCursorCloak: true, appsMenu: true }),
+  page('mouse', { needsCursorCloak: true, appsMenu: true, logo: 'mouse.png' }),
   page('settings', { iconOnly: true }),
 ]
 
@@ -42,7 +42,7 @@ describe('tabStrip', () => {
 describe('appsMenuItems', () => {
   it('lists each app, openable only while it runs', () => {
     expect(appsMenuItems(PAGES, true)).toEqual([
-      expect.objectContaining({ id: 'mouse', label: 'mouse', available: true }),
+      expect.objectContaining({ id: 'mouse', label: 'mouse', logo: 'mouse.png', available: true }),
     ])
     expect(appsMenuItems(PAGES, false)[0]?.available).toBe(false)
   })

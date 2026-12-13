@@ -2,13 +2,14 @@ import {
   Aeroplane1Outlined,
   ClipboardOutlined,
   Gear1Outlined,
+  Mouse2Outlined,
   Pencil1Outlined,
 } from '@lineiconshq/free-icons'
 import type { IconData } from '@nobs/ui'
 import type { ComponentType } from 'react'
 import { InFlight } from './InFlight'
 import { Info, InfoCircleOutlined } from './Info'
-import { CursorCloakIcon, Mouse } from './Mouse'
+import { CursorCloakLogo, Mouse } from './Mouse'
 import { Notes } from './Notes'
 import { Planning } from './Planning'
 import { Settings } from './Settings'
@@ -19,6 +20,8 @@ export interface PageDefinition {
   /** Tab label. */
   label: string
   icon: IconData
+  /** A companion app's logo as a picture (its URL): the apps menu shows it instead of the icon. */
+  logo?: string
   /** Show only the icon on the tab (the label stays for screen readers). */
   iconOnly?: boolean
   /** Can only be opened while the Nobs CursorCloak app runs on this PC (see pageLayout). */
@@ -40,7 +43,8 @@ export const PAGES: readonly PageDefinition[] = [
   {
     id: 'mouse',
     label: 'CursorCloak',
-    icon: CursorCloakIcon,
+    icon: Mouse2Outlined,
+    logo: CursorCloakLogo,
     needsCursorCloak: true,
     appsMenu: true,
     Component: Mouse,
