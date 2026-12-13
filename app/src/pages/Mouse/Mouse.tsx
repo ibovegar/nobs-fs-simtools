@@ -23,14 +23,14 @@ export function Mouse() {
       </Badge>
     )
     return (
-      <Container maxWidth="sm">
+      <Container maxWidth={false}>
         <Card title="CursorCloak" hint={NOT_RUNNING} actions={badgeElement} />
       </Container>
     )
   }
 
   return (
-    <Container maxWidth="sm">
+    <Container maxWidth={false}>
       <DeadzoneCard
         status={status}
         onRadiusChange={(radiusPx) => updateSettings({ radiusPx })}
