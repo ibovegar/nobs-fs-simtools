@@ -1,6 +1,6 @@
 import { DashboardSquare1Outlined } from '@lineiconshq/free-icons'
 import { cx, Icon, type IconData, Popover, Stack, Typography } from '@nobs/ui'
-import { type MouseEvent, useState } from 'react'
+import { type KeyboardEvent, type MouseEvent, useState } from 'react'
 import styles from './AppsMenu.module.css'
 
 /** One app in the menu (the shape of ~/pages' AppsMenuItem). */
@@ -26,11 +26,16 @@ interface AppsMenuProps {
  */
 export function AppsMenu(props: AppsMenuProps) {
   const { items, selected, onOpen } = props
-  const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null)
+  const [anchor, setAnchor] = useState<HTMLDivElement | null>(null)
   const open = anchor !== null
 
-  const toggle = (event: MouseEvent<HTMLButtonElement>) =>
+  const toggle = (event: MouseEvent<HTMLDivElement> | KeyboardEvent<HTMLDivElement>) =>
     setAnchor(open ? null : event.currentTarget)
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return
+    event.preventDefault()
+    toggle(event)
+  }
   const choose = (id: string) => {
     setAnchor(null)
     onOpen(id)
@@ -39,19 +44,22 @@ export function AppsMenu(props: AppsMenuProps) {
 
   return (
     <>
-      <button
-        type="button"
+      {/* biome-ignore lint/a11y/useSemanticElements: a div like the toolkit's tabs, since the sim's browser centres a <button>'s content and the underline missed the bottom */}
+      <div
+        role="button"
+        tabIndex={0}
         className={cx(styles.button, (selected || open) && styles.selected)}
         aria-label="Apps"
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={toggle}
+        onKeyDown={onKeyDown}
       >
         <span className={styles.content}>
           <Icon icon={DashboardSquare1Outlined} />
           {underline}
         </span>
-      </button>
+      </div>
       <Popover
         open={open}
         anchorEl={anchor}

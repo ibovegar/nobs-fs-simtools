@@ -6,10 +6,17 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-13
+
 ### Added
 
 - **Mouse**: for Nobs CursorCloak 0.5: *Grow the ring in turbulence* and *Steady aim* in the
   Filter card, and the diagram shows the ring in use when turbulence has grown it ("12 → 22 px").
+
+### Fixed
+
+- **Tabs**: the selected tab's line now sits on the bottom of the tab bar in the sim (0.15.1's
+  fix still left it just under the label there). The apps button's line too.
 
 ## [0.15.3] - 2026-12-12
 
