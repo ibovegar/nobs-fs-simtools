@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-12-13
+
+### Fixed
+
+- **Mouse**: the page uses the full width of the panel, with the same margins as the other pages.
+
 ## [0.16.0] - 2026-12-13
 
 ### Added
