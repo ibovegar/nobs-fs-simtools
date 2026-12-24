@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import type { RouteWaypoint } from '~/flightPlan/domain'
 import { type DescentGuidanceInput, descentGuidance } from './descentGuidance'
-import type { RouteWaypoint } from './route'
 import type { PlannedWaypoint } from './verticalProfile'
 
 const fix = (
@@ -77,6 +77,41 @@ describe('descentGuidance: vertical speed', () => {
   it('aims at the runway once past the reference', () => {
     const g = descentGuidance(input({ flownNm: 55, altitudeFt: 3000 }))
     expect(g?.rateFpm).toBeCloseTo(590, 6)
+  })
+
+  describe('with the planned path', () => {
+    // Level at 4,000 ft from REF (50 nm) to 60 nm, then down to the runway.
+    const path = [
+      { distanceNm: 0, altitudeFt: 10_000 },
+      { distanceNm: 50, altitudeFt: 4000 },
+      { distanceNm: 60, altitudeFt: 4000 },
+      { distanceNm: 70, altitudeFt: 50 },
+    ]
+    const route = [
+      fix('START', 0, 10_000, { phase: 'arrival' }),
+      fix('REF', 50, 4000),
+      fix('FAF', 65, 2025),
+      fix('RWY', 70, 50, { runway: '17' }),
+    ]
+    const onLevel = input({ waypoints: route, flownNm: 52, altitudeFt: 4000 })
+
+    it('holds the altitude over a level stretch, as the path is drawn', () => {
+      // Without the path the runway asks for a steady descent across it.
+      expect(descentGuidance(onLevel)?.rateFpm).toBeCloseTo(658.3, 1)
+      const g = descentGuidance({ ...onLevel, path })
+      expect(g?.rateFpm).toBe(0)
+      expect(g?.level).toEqual({ altitudeFt: 4000, forNm: 8 })
+    })
+
+    it('descends again where the path does', () => {
+      const g = descentGuidance({ ...onLevel, path, flownNm: 62, altitudeFt: 3210 })
+      expect(g?.rateFpm).toBeGreaterThan(500)
+      expect(g?.level).toBeUndefined()
+    })
+
+    it('still aims at the fixes before the level stretch', () => {
+      expect(descentGuidance(input({ path }))?.rateFpm).toBeCloseTo(600, 6)
+    })
   })
 
   it('has no rate right at the end of the route', () => {

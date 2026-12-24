@@ -1,15 +1,21 @@
 import { easedFade, useElementSize, useTheme } from '@nobs/ui'
 import { useRef } from 'react'
 import {
+  type ApproachKind,
   type ApproachLine,
   angleApart,
   arrowLabelSpots,
   COMPASS_RING_R,
   compassLabel,
   compassPoint,
+  type PlanRouteShape,
+  type RangeRing,
   type RingMarker,
+  type RunwayApproachShape,
   type RunwayShape,
+  rangeLabelDeg,
   ringLabelLines,
+  runwayIlsLabels,
   textWidthPx,
   type WindView,
 } from '~/pages/Info/domain'
@@ -18,17 +24,18 @@ import styles from './WindCompass.module.css'
 // Drawn in these units; the viewBox scales the drawing to the size it's shown at.
 const SIZE = 352
 /**
- * Shown as wide as the card, up to this (px at UI scale 1): about 1.3 px a unit, the scale
- * the labels, arrow and runway strokes are sized for (the ring is large in the drawing).
+ * Shown as big as the card's space allows, up to this (px at UI scale 1): about 2 px a
+ * unit. The labels, arrow and runway strokes are sized for about 1.3 px a unit (462 px)
+ * and grow with the drawing; past this they would look oversized.
  */
-const MAX_PX = 462
+const MAX_PX = 700
 const C = SIZE / 2
 /** The compass: a quiet disc the aircraft or the runways fill most of. */
 const RING_R = COMPASS_RING_R
 /** N / E / S / W and the degrees between, just outside the ring. */
 const LETTER_R = RING_R + 14
 /** The wind arrow, outside the ring: from near the edge to just short of the ring. */
-const ARROW_TAIL_R = RING_R + 44
+const ARROW_TAIL_R = RING_R + 36
 const ARROW_TIP_R = RING_R + 5
 const ARROW_HEAD = 10
 /** Down from a label's centre to its baseline (the sim's browser may not centre text). */
@@ -68,8 +75,9 @@ const LABELS = Array.from({ length: 12 }, (_, i) => {
 const AIRCRAFT =
   'M 0 -14 C 1.5 -14 2.2 -12.2 2.2 -10 L 2.2 -3.5 L 13 3 L 13 5.5 L 2.2 2.5 L 2 9 L 5.5 11.6 L 5.5 13.6 L 0 12.4 L -5.5 13.6 L -5.5 11.6 L -2 9 L -2.2 2.5 L -13 5.5 L -13 3 L -2.2 -3.5 L -2.2 -10 C -2.2 -12.2 -1.5 -14 0 -14 Z'
 const AIRCRAFT_SCALE = 1.1
+/** The aircraft's nose, px from the centre, at its usual size. */
 /** The heading line starts just ahead of the nose. */
-const NOSE_R = 14 * AIRCRAFT_SCALE + 5
+const NOSE_R = 14 * AIRCRAFT_SCALE
 
 /** The wind arrow, drawn for a north wind (coming down from the top), turned to the wind. */
 const ARROW_SHAFT_END = C - ARROW_TIP_R - ARROW_HEAD + 2
@@ -89,28 +97,45 @@ const SPEED_FONT = 10
 const FIGURE_H = 12
 const FIGURE_GAP = 13
 /** The figures sit at the arrow's outer end, never closer to the ring than this. */
-const FIGURES_MIN_R = RING_R + 28
+const FIGURES_MIN_R = RING_R + 26
+/** Compass labels this close to an approach line (it runs out past them) are hidden. */
+const APPROACH_CLEARANCE_DEG = 8
 /** Compass labels this close to the wind are hidden: the arrow and its figures are there. */
 const LABEL_CLEARANCE_DEG = 25
 /** Without an arrow (calm, variable, unknown), the wind's figures go under the compass. */
 const STILL_WIND_Y = C + LETTER_R + 26
 
-/**
- * The canvas's height: down to a strong wind's arrow from the south and its figures, no
- * further. The same for every wind and view, so nothing under it moves.
- */
-const VIEW_H = C + ARROW_TAIL_R + FIGURE_H + 4
-
 /** An airport before its runways are loaded: a chart symbol. */
 const AIRPORT_R = 16
+
+/**
+ * The range ring's distance sits this far inside it, toward the lower right or left (an
+ * approach from behind runs straight down, clear of it); the halfway ring's on its ring.
+ */
+const HALF_RING_R = RING_R / 2
+const RANGE_INSET = 18
+const HALF_RANGE_OUTSET = 12
+
+/** A flight plan fix: a small circle, px. */
+const PLAN_FIX_R = 3
 
 /** The airport or aircraft on the ring: sizes, and its label (font px, line height). */
 const MARKER_AIRPORT_R = 6
 const MARKER_AIRCRAFT_SCALE = 0.75
 const MARKER_FONT = 11
-const MARKER_LINE_H = 13
+const MARKER_LINE_H = 12
 /** The marker's label starts this far outside the ring (past the marker itself). */
 const MARKER_LABEL_GAP = 12
+
+/**
+ * The canvas's height: down to a strong wind's arrow from the south and its figures, or a
+ * ring marker's label below the ring (four lines), whichever is lower. The same for every
+ * wind and view, so nothing under it moves.
+ */
+const VIEW_H = Math.max(
+  C + ARROW_TAIL_R + FIGURE_H + 4,
+  C + RING_R + MARKER_LABEL_GAP + 4 * MARKER_LINE_H + 4,
+)
 
 interface WindCompassProps {
   view: WindView
@@ -129,11 +154,11 @@ interface WindCompassProps {
 export function WindCompass(props: WindCompassProps) {
   const { view } = props
   const { scale, textScale } = useTheme()
-  // As wide as the card allows (measured, as the sim's browser may not size an SVG by its
-  // viewBox), up to a limit.
+  // As big as the space it is given allows, width and height (measured, as the sim's
+  // browser may not size an SVG by its viewBox).
   const frameRef = useRef<HTMLDivElement>(null)
-  const width = useElementSize(frameRef).width
-  const size = Math.min(width, MAX_PX * scale)
+  const frame = useElementSize(frameRef)
+  const size = Math.min(frame.width, (frame.height * SIZE) / VIEW_H, MAX_PX * scale)
   // Every bearing is drawn relative to the one at the top.
   const up = view.upDeg
   const turn = (deg: number) => `rotate(${deg - up} ${C} ${C})`
@@ -186,8 +211,13 @@ export function WindCompass(props: WindCompassProps) {
   // Compass labels give way to the wind arrow and to the marker's label.
   const clearOf = (deg: number, other: number | undefined) =>
     other === undefined || angleApart(deg, other) > LABEL_CLEARANCE_DEG
+  // …and to the approach lines running out past the ring (drawn turned: back to bearings).
+  const approachDegs = view.approaches.map((a) => a.exitDeg + up)
   const labels = LABELS.filter(
-    (l) => clearOf(l.deg, view.arrowDeg) && clearOf(l.deg, view.marker?.bearingDeg),
+    (l) =>
+      clearOf(l.deg, view.arrowDeg) &&
+      clearOf(l.deg, view.marker?.bearingDeg) &&
+      approachDegs.every((deg) => angleApart(l.deg, deg) > APPROACH_CLEARANCE_DEG),
   ).map((l) => {
     const p = compassPoint(l.deg - up, LETTER_R)
     return { ...l, x: C + p.x, y: C + p.y + BASELINE }
@@ -196,15 +226,22 @@ export function WindCompass(props: WindCompassProps) {
   const sector = view.arrowDeg !== undefined && (
     <path className={styles.sector} d={SECTOR} transform={turn(view.arrowDeg)} />
   )
-  // The aircraft, and a dotted line from its nose to the ring: where it's heading.
+  // The aircraft, and a dotted line from its nose to the ring: where it's heading. On a
+  // range ring, sized to the range.
+  const aircraftSize = view.rangeRing?.aircraftScale ?? 1
+  // Outlined in the background colour (a halo drawn under it), so it stands out on a runway.
+  const aircraftTransform = `translate(${C} ${C}) scale(${AIRCRAFT_SCALE * aircraftSize})`
   const aircraft = view.headingDeg !== undefined && (
     <g transform={turn(view.headingDeg)}>
-      <line className={styles.headingLine} x1={C} y1={C - NOSE_R} x2={C} y2={C - RING_R + 4} />
-      <path
-        className={styles.aircraft}
-        d={AIRCRAFT}
-        transform={`translate(${C} ${C}) scale(${AIRCRAFT_SCALE})`}
+      <line
+        className={styles.headingLine}
+        x1={C}
+        y1={C - NOSE_R * aircraftSize - 5}
+        x2={C}
+        y2={C - RING_R + 4}
       />
+      <path className={styles.aircraftHalo} d={AIRCRAFT} transform={aircraftTransform} />
+      <path className={styles.aircraft} d={AIRCRAFT} transform={aircraftTransform} />
     </g>
   )
   const hasRunways = view.runways.length > 0
@@ -218,6 +255,15 @@ export function WindCompass(props: WindCompassProps) {
       ))}
     </g>
   )
+  // The range labels on the side clear of the airport's marker and the wind arrow.
+  const rangeDeg = rangeLabelDeg(
+    view.marker && view.marker.bearingDeg - up,
+    view.arrowDeg === undefined ? undefined : view.arrowDeg - up,
+  )
+  const rangeMarks = view.rangeRing && <RangeMarks ring={view.rangeRing} rangeDeg={rangeDeg} />
+  const planLegs = view.planRoute && <PlanRoute route={view.planRoute} />
+  const planIls = view.planIls && <RunwayApproach shape={view.planIls} />
+  const approach = view.approach && <RunwayApproach shape={view.approach} />
   const marker = view.marker && <Marker marker={view.marker} up={up} textScale={textScale} />
   const airportSymbol = view.center === 'airport' && !hasRunways && (
     <circle className={styles.airport} cx={C} cy={C} r={AIRPORT_R} />
@@ -256,8 +302,12 @@ export function WindCompass(props: WindCompassProps) {
         </text>
       ))}
       {sector}
+      {rangeMarks}
+      {planLegs}
       {runways}
       {airportSymbol}
+      {planIls}
+      {approach}
       {aircraft}
       {marker}
       {arrow}
@@ -267,7 +317,7 @@ export function WindCompass(props: WindCompassProps) {
 
   return (
     <div ref={frameRef} className={styles.frame}>
-      {drawing}
+      <div className={styles.canvas}>{drawing}</div>
     </div>
   )
 }
@@ -283,11 +333,13 @@ const labelClass = (label: RunwayShape['labels'][number]) =>
 
 /**
  * A white runway seen from above, with its centre line, its length written beside it, and
- * the number at each end (the flight plan's in yellow, the one into the wind in green).
+ * the number at each end (the flight plan's in yellow, the one into the wind in green),
+ * with its ILS frequency beside the number when it has one.
  */
 function Runway(props: RunwayProps) {
   const { runway } = props
   const { x1, y1, x2, y2, labels, length } = runway
+  const ilsLabels = runwayIlsLabels(runway)
 
   return (
     <g>
@@ -312,6 +364,146 @@ function Runway(props: RunwayProps) {
         >
           {l.text}
         </text>
+      ))}
+      {ilsLabels.map((ils) => (
+        <text
+          key={ils.key}
+          className={styles.runwayIls}
+          x={ils.x}
+          y={ils.y + LENGTH_BASELINE}
+          textAnchor="middle"
+        >
+          {ils.text}
+        </text>
+      ))}
+    </g>
+  )
+}
+
+interface RangeMarksProps {
+  ring: RangeRing
+  /** Where the range labels go, degrees as drawn (0 up). */
+  rangeDeg: number
+}
+
+/** The range ring's marks: a faint ring halfway out, and both distances written inside. */
+function RangeMarks(props: RangeMarksProps) {
+  const { ring, rangeDeg } = props
+  const rangeAt = compassPoint(rangeDeg, RING_R - RANGE_INSET)
+  const halfRangeAt = compassPoint(rangeDeg, HALF_RING_R + HALF_RANGE_OUTSET)
+
+  return (
+    <g>
+      <circle className={styles.halfRing} cx={C} cy={C} r={HALF_RING_R} />
+      <text
+        className={styles.range}
+        x={C + halfRangeAt.x}
+        y={C + halfRangeAt.y + BASELINE}
+        textAnchor="middle"
+      >
+        {ring.halfRangeText}
+      </text>
+      <text
+        className={styles.range}
+        x={C + rangeAt.x}
+        y={C + rangeAt.y + BASELINE}
+        textAnchor="middle"
+      >
+        {ring.rangeText}
+      </text>
+    </g>
+  )
+}
+
+interface RunwayApproachProps {
+  /** Positions relative to the compass centre. */
+  shape: RunwayApproachShape
+}
+
+/** The approach course's look: the flight plan's ILS in the accent, others quieter. */
+const COURSE_CLASS: Record<ApproachKind, string | undefined> = {
+  plan: styles.planCourse,
+  ils: styles.ilsCourse,
+  plain: styles.plainCourse,
+}
+
+/**
+ * A runway to scale and its final approach course out from the threshold, with label lines
+ * beside it (the airport's code, course and distance).
+ */
+function RunwayApproach(props: RunwayApproachProps) {
+  const { shape } = props
+  const { runway, course, kind, label } = shape
+  const courseLine = course && (
+    <line
+      className={COURSE_CLASS[kind]}
+      x1={course.x1}
+      y1={course.y1}
+      x2={course.x2}
+      y2={course.y2}
+    />
+  )
+  const runwayLine = runway && (
+    <line
+      className={styles.scaledRunway}
+      x1={runway.x1}
+      y1={runway.y1}
+      x2={runway.x2}
+      y2={runway.y2}
+    />
+  )
+
+  return (
+    <g transform={`translate(${C} ${C})`}>
+      {courseLine}
+      {runwayLine}
+      {label.map((l) => (
+        <text
+          key={l.text}
+          className={styles.markerLabel}
+          x={l.x}
+          y={l.y + BASELINE}
+          textAnchor="middle"
+        >
+          {l.text}
+        </text>
+      ))}
+    </g>
+  )
+}
+
+interface PlanRouteProps {
+  /** Positions relative to the compass centre. */
+  route: PlanRouteShape
+}
+
+/** The flight plan: its legs as a thin line, its fixes as small circles with their names. */
+function PlanRoute(props: PlanRouteProps) {
+  const { route } = props
+
+  return (
+    <g transform={`translate(${C} ${C})`}>
+      {route.legs.map((leg) => (
+        <line
+          key={leg.key}
+          className={styles.planLeg}
+          x1={leg.x1}
+          y1={leg.y1}
+          x2={leg.x2}
+          y2={leg.y2}
+        />
+      ))}
+      {route.fixes.map((fix) => (
+        <g key={fix.key}>
+          <circle className={styles.planFix} cx={fix.x} cy={fix.y} r={PLAN_FIX_R} />
+          <text
+            className={styles.planFixName}
+            x={fix.x + PLAN_FIX_R + 3}
+            y={fix.y + LENGTH_BASELINE}
+          >
+            {fix.ident}
+          </text>
+        </g>
       ))}
     </g>
   )

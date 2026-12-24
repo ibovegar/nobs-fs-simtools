@@ -1,5 +1,5 @@
-// The wind card's airport field: suggestions from the airports near the aircraft (by code
-// or name) and from the sim's search by code. Pure.
+// The wind card's airport field: suggestions from the airports picked lately, the airports
+// near the aircraft (by code or name) and the sim's search by code. Pure.
 
 import { lengthText } from './runwayDiagram'
 
@@ -26,8 +26,17 @@ export interface AirportSuggestion {
   airport: AirportCandidate
 }
 
-/** At most this many suggestions. */
+/** At most this many suggestions (matches for what is typed, or the closest airports). */
 export const MAX_SUGGESTIONS = 8
+/** The airports picked lately: this many are kept, and offered first while nothing is typed. */
+export const MAX_RECENT = 4
+
+/** A titled block of suggestions: 'Most recent', 'Closest', or the matches (no title). */
+export interface AirportSuggestionGroup {
+  key: string
+  title: string | undefined
+  suggestions: AirportSuggestion[]
+}
 
 const EARTH_RADIUS_NM = 3440.065
 
@@ -78,40 +87,87 @@ function matchRank(airport: AirportCandidate, query: string): number | undefined
   return undefined
 }
 
-/**
- * The suggestions for what is typed: with nothing typed, the airports nearest the aircraft;
- * else those whose code or a word of the name starts with it (nearby airports and the sim's
- * code search), best match first, then nearest first. The last airport picked (`last`) is
- * offered too: first while nothing is typed, so it's one tap away.
- */
-export function airportSuggestions(
-  query: string,
-  nearby: readonly AirportCandidate[],
-  identHits: readonly AirportCandidate[],
+function toSuggestion(
+  airport: AirportCandidate,
   from: { lat: number; lon: number } | undefined,
-  last?: AirportCandidate,
-): AirportSuggestion[] {
-  const q = airportQuery(query).trim()
-  const all = new Map<string, AirportCandidate>()
-  const known = last ? [last, ...nearby, ...identHits] : [...nearby, ...identHits]
-  for (const a of known) if (!all.has(a.ident)) all.set(a.ident, a)
-  const blankRank = (a: AirportCandidate) => (a.ident === last?.ident ? -1 : 0)
-
-  const distance = (a: AirportCandidate) => (from ? distanceNm(from, a) : 0)
-  const ranked = [...all.values()]
-    .map((airport) => ({ airport, rank: q === '' ? blankRank(airport) : matchRank(airport, q) }))
-    .filter((r): r is { airport: AirportCandidate; rank: number } => r.rank !== undefined)
-    .sort((a, b) => a.rank - b.rank || distance(a.airport) - distance(b.airport))
-    .slice(0, MAX_SUGGESTIONS)
-
-  return ranked.map(({ airport }) => ({
+): AirportSuggestion {
+  return {
     key: airport.ident,
     ident: airport.ident,
     name: airport.name,
     distanceText: from ? `${Math.round(distanceNm(from, airport))} nm` : undefined,
     runwayText: airport.longestRunwayM ? lengthText(airport.longestRunwayM) : undefined,
     airport,
-  }))
+  }
+}
+
+/**
+ * The suggestions for what is typed: with nothing typed, the airports nearest the aircraft;
+ * else those whose code or a word of the name starts with it (nearby airports and the sim's
+ * code search), best match first, then nearest first.
+ */
+export function airportSuggestions(
+  query: string,
+  nearby: readonly AirportCandidate[],
+  identHits: readonly AirportCandidate[],
+  from: { lat: number; lon: number } | undefined,
+): AirportSuggestion[] {
+  const q = airportQuery(query).trim()
+  const all = new Map<string, AirportCandidate>()
+  for (const a of [...nearby, ...identHits]) if (!all.has(a.ident)) all.set(a.ident, a)
+
+  const distance = (a: AirportCandidate) => (from ? distanceNm(from, a) : 0)
+  return [...all.values()]
+    .map((airport) => ({ airport, rank: q === '' ? 0 : matchRank(airport, q) }))
+    .filter((r): r is { airport: AirportCandidate; rank: number } => r.rank !== undefined)
+    .sort((a, b) => a.rank - b.rank || distance(a.airport) - distance(b.airport))
+    .slice(0, MAX_SUGGESTIONS)
+    .map(({ airport }) => toSuggestion(airport, from))
+}
+
+/**
+ * The dropdown's suggestions in groups. Nothing typed: the airports picked lately ('Most
+ * recent', latest first), then the closest ones ('Closest', nearest first), always all of
+ * them, also those among the recent ones. Typing: one list of matches, the recent airports competing like any other.
+ */
+export function airportSuggestionGroups(
+  query: string,
+  nearby: readonly AirportCandidate[],
+  identHits: readonly AirportCandidate[],
+  from: { lat: number; lon: number } | undefined,
+  recent: readonly AirportCandidate[],
+): AirportSuggestionGroup[] {
+  if (airportQuery(query).trim() !== '') {
+    const matches = airportSuggestions(query, [...recent, ...nearby], identHits, from)
+    return matches.length > 0 ? [{ key: 'matches', title: undefined, suggestions: matches }] : []
+  }
+  const recentShown = recent.slice(0, MAX_RECENT)
+  const groups: AirportSuggestionGroup[] = [
+    {
+      key: 'recent',
+      title: 'Most recent',
+      suggestions: recentShown.map((a) => toSuggestion(a, from)),
+    },
+    {
+      key: 'closest',
+      title: 'Closest',
+      suggestions: airportSuggestions('', nearby, [], from),
+    },
+  ]
+  return groups.filter((g) => g.suggestions.length > 0)
+}
+
+/** The airports picked lately with a new pick: it goes first, once, and the oldest drop off. */
+export function rememberRecent(
+  recent: readonly AirportCandidate[],
+  picked: AirportCandidate,
+): AirportCandidate[] {
+  return [picked, ...recent.filter((a) => a.ident !== picked.ident)].slice(0, MAX_RECENT)
+}
+
+/** How many suggestions the groups hold. */
+export function suggestionCount(groups: readonly AirportSuggestionGroup[]): number {
+  return groups.reduce((n, g) => n + g.suggestions.length, 0)
 }
 
 /** The airport field's text for a chosen airport: 'ENBR  Bergen Flesland'. */

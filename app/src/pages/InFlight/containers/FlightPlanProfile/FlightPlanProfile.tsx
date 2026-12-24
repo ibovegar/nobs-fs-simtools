@@ -1,5 +1,5 @@
 import { FlightPlanMessage, FlightPlanOverview, WaypointList } from '~/pages/InFlight/components'
-import { describeRoute } from '~/pages/InFlight/domain'
+import { describeRoute, flightPlanMessage } from '~/pages/InFlight/domain'
 import { useFlightPlanProfile } from '~/pages/InFlight/hooks'
 import { CalculatorTod } from '../CalculatorTod'
 
@@ -9,7 +9,8 @@ interface FlightPlanProfileProps {
 }
 
 /**
- * The Flight plan tab, read-only: the sim's flight plan as a planned climb / cruise /
+ * The Flight plan tab, read-only but for the cruise altitude: the sim's flight plan (or, the sim having none, the
+ * pilot's SimBrief plan) as a planned climb / cruise /
  * descent. One overview (phase, the number that matters now, the profile from the side),
  * then the waypoints with planned altitudes and limits. Without a flight plan (or a sim),
  * it shows the TOD calculator's descent instead.
@@ -26,29 +27,36 @@ export function FlightPlanProfile(props: FlightPlanProfileProps) {
     waypointsOpen,
     setWaypointsOpen,
     selectReference,
+    setCruiseFt,
+    fillCruiseFromSim,
   } = useFlightPlanProfile()
 
   if (!plan || state.status !== 'ready') {
     const status = state.status === 'ready' ? 'loading' : state.status
+    const message = flightPlanMessage(
+      status,
+      state.status === 'none' ? state.simbriefError : undefined,
+    )
     return (
       // The calculator's answer first, in the same place as on its own tab; the reason
       // (no flight plan / no sim) below it.
       <>
         {status !== 'loading' && <CalculatorTod onOpenCalculator={onOpenCalculator} />}
-        <FlightPlanMessage status={status} onReload={reload} />
+        <FlightPlanMessage message={message} onReload={reload} />
       </>
     )
   }
 
-  const { title } = describeRoute(plan.route.plan)
+  const { title } = describeRoute(plan.route.plan, plan.route.source)
   const flying = plan.progress.status !== 'standby'
 
   return (
     <>
       <FlightPlanOverview
         title={title}
-        cruiseFt={plan.cruiseFt}
-        cruiseFromPlan={plan.cruiseFromPlan}
+        cruise={plan.cruise}
+        onCruiseChange={setCruiseFt}
+        onFillCruise={fillCruiseFromSim}
         profile={plan.profile}
         waypoints={plan.waypoints}
         progress={plan.progress}

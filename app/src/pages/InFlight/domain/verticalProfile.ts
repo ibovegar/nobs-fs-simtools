@@ -9,8 +9,14 @@
 // cruise is planned to it (by default the first approach fix, see descentReference). The
 // profile is the lower of the two; TOC and TOD are where it reaches and leaves its highest
 // altitude.
+//
+// As flown for real: the final approach (from the final approach fix to the runway) at the
+// 3° glide path, and a continuous descent (CDO) below it: where the limits would have the
+// aircraft fly level for a long way until the glide path comes down to it, it keeps
+// descending gently instead and levels only shortly before joining the glide path, at the
+// final approach fix where there is one.
 
-import type { AltitudeConstraint, RoutePhase } from './route'
+import type { AltitudeConstraint, RoutePhase } from '~/flightPlan/domain'
 
 export interface ProfileWaypoint {
   distanceNm: number
@@ -36,6 +42,11 @@ export interface ProfileInputs {
    */
   reference?: DescentTarget
   /**
+   * The final approach: from the waypoint at `fromIndex` (the final approach fix) to the
+   * runway, at this gradient (the 3° glide path) instead of `descentFtPerNm`.
+   */
+  finalApproach?: { fromIndex: number; ftPerNm: number }
+  /**
    * Where the climb ahead starts: the aircraft once it's flying (or where it reached
    * cruise). The flown part runs straight from the runway to it. Omitted: the climb starts
    * at the runway.
@@ -53,6 +64,11 @@ export interface DescentTarget {
    * FMS.
    */
   overridesEarlierLimits?: boolean
+  /**
+   * The altitude is a floor: crossed higher when the path from the runway is higher there
+   * (one straight descent), raised to it when lower. Otherwise crossed at exactly it.
+   */
+  orHigher?: boolean
 }
 
 export interface ProfilePoint {
@@ -71,6 +87,13 @@ export interface VerticalProfile {
   reachesCruise: boolean
   totalNm: number
 }
+
+/** A continuous descent levels this long before joining the glide path, as a CDO does. */
+export const LEVEL_BEFORE_INTERCEPT_NM = 2
+/** Without a final approach fix, the glide path is joined this far from the runway. */
+export const DEFAULT_INTERCEPT_NM = 8
+/** Level stretches no longer than this are left as they are. */
+const SHORT_LEVEL_NM = LEVEL_BEFORE_INTERCEPT_NM + 0.5
 
 const climbPhase = (phase: RoutePhase) => phase === 'departure'
 const descentPhase = (phase: RoutePhase) => phase === 'arrival' || phase === 'approach'
@@ -136,8 +159,31 @@ function climbPass(i: ProfileInputs): ProfilePoint[] {
  * Backwards from the runway: the latest descent at the gradient. Approaching an "at or
  * below" limit it levels at the limit (descend to it earlier); an "at or above" limit
  * raises the path at that fix (a steeper segment after it). The reference fix, if any, is
- * an "at" limit whatever its phase; a picked one also clears the limits before it.
+ * an "at" limit whatever its phase (an "at or above" one when it is `orHigher`); a picked one
+ * also clears the limits before it.
  */
+/** The altitude limits the descent meets at waypoint `k` (as the descent pass reads them). */
+function descentLimitsAt(
+  i: ProfileInputs,
+  k: number,
+): { lowerFt?: number; upperFt?: number } | undefined {
+  const wp = i.waypoints[k] as ProfileWaypoint
+  const ref = i.reference
+  if (ref?.index === k) {
+    return ref.orHigher
+      ? { lowerFt: ref.altitudeFt }
+      : { lowerFt: ref.altitudeFt, upperFt: ref.altitudeFt }
+  }
+  const cleared = ref?.overridesEarlierLimits === true && k < ref.index
+  return descentPhase(wp.phase) && !cleared ? wp.altitude : undefined
+}
+
+/** The gradient of the descent from waypoint `k` to the next: the final approach's, or the descent's. */
+function descentGradientAt(i: ProfileInputs, k: number): number {
+  const final = i.finalApproach
+  return final && k >= final.fromIndex ? final.ftPerNm : i.descentFtPerNm
+}
+
 function descentPass(i: ProfileInputs): ProfilePoint[] {
   const wps = i.waypoints
   const last = wps[wps.length - 1] as ProfileWaypoint
@@ -148,24 +194,19 @@ function descentPass(i: ProfileInputs): ProfilePoint[] {
   for (let k = wps.length - 2; k >= 0; k--) {
     const wp = wps[k] as ProfileWaypoint
     const ref = i.reference
-    const target = ref?.index === k ? ref.altitudeFt : undefined
-    const cleared = ref?.overridesEarlierLimits === true && k < ref.index
-    const limits =
-      target !== undefined
-        ? { lowerFt: target, upperFt: target }
-        : descentPhase(wp.phase) && !cleared
-          ? wp.altitude
-          : undefined
+    const target = ref?.index === k && !ref.orHigher ? ref.altitudeFt : undefined
+    const limits = descentLimitsAt(i, k)
+    const gradient = descentGradientAt(i, k)
     const upper = limits?.upperFt
     const cap = upper === undefined ? i.cruiseFt : Math.min(i.cruiseFt, upper)
     const start = wp.distanceNm
-    if (alt < cap && i.descentFtPerNm > 0) {
-      const reach = d - (cap - alt) / i.descentFtPerNm
+    if (alt < cap && gradient > 0) {
+      const reach = d - (cap - alt) / gradient
       if (reach > start) {
         reversed.push({ distanceNm: reach, altitudeFt: cap })
         alt = cap
       } else {
-        alt += i.descentFtPerNm * (d - start)
+        alt += gradient * (d - start)
       }
     }
     const lower = limits?.lowerFt
@@ -248,10 +289,11 @@ export function computeVerticalProfile(i: ProfileInputs): VerticalProfile {
     }
   }
 
-  const points = lowerEnvelope(climbPass(i), descentPass(i))
+  const envelope = lowerEnvelope(climbPass(i), descentPass(i))
   let topFt = Number.NEGATIVE_INFINITY
-  for (const p of points) topFt = Math.max(topFt, p.altitudeFt)
-  const atTop = points.filter((p) => p.altitudeFt >= topFt - 0.5)
+  for (const p of envelope) topFt = Math.max(topFt, p.altitudeFt)
+  const atTop = envelope.filter((p) => p.altitudeFt >= topFt - 0.5)
+  const points = continuousDescent(envelope, i, atTop[atTop.length - 1]?.distanceNm ?? 0, topFt)
 
   return {
     points,
@@ -261,6 +303,72 @@ export function computeVerticalProfile(i: ProfileInputs): VerticalProfile {
     reachesCruise: topFt >= i.cruiseFt - 0.5,
     totalNm: last.distanceNm - first.distanceNm,
   }
+}
+
+/**
+ * The descent as a CDO: each long level stretch below cruise (after TOD) that ends where the
+ * path descends again becomes a gentle descent to the glide path, with a short level stretch
+ * just before joining it. The glide path is joined at the first fix with an altitude limit
+ * after the stretch (the final approach fix), or else `DEFAULT_INTERCEPT_NM` from the runway.
+ * Only where every limit on the way still holds; otherwise the stretch stays level.
+ */
+function continuousDescent(
+  points: readonly ProfilePoint[],
+  i: ProfileInputs,
+  todNm: number,
+  topFt: number,
+): ProfilePoint[] {
+  const wps = i.waypoints
+  const runwayNm = (wps[wps.length - 1] as ProfileWaypoint).distanceNm
+  let out = [...points]
+  for (let k = 0; k + 2 < out.length; k++) {
+    const a = out[k] as ProfilePoint
+    const b = out[k + 1] as ProfilePoint
+    const c = out[k + 2] as ProfilePoint
+    const level = Math.abs(b.altitudeFt - a.altitudeFt) < 0.5
+    if (!level || a.distanceNm < todNm - 1e-6 || a.altitudeFt >= topFt - 0.5) continue
+    if (b.distanceNm - a.distanceNm <= SHORT_LEVEL_NM || c.altitudeFt >= b.altitudeFt) continue
+
+    const fixIndex = wps.findIndex(
+      (wp, n) => wp.distanceNm > b.distanceNm + 1e-6 && n < wps.length - 1 && descentLimitsAt(i, n),
+    )
+    const interceptNm =
+      fixIndex >= 0
+        ? (wps[fixIndex] as ProfileWaypoint).distanceNm
+        : runwayNm - DEFAULT_INTERCEPT_NM
+    const levelFromNm = interceptNm - LEVEL_BEFORE_INTERCEPT_NM
+    if (levelFromNm <= b.distanceNm) continue
+    const interceptFt = altitudeAt(out, interceptNm)
+    const path = [
+      a,
+      { distanceNm: levelFromNm, altitudeFt: interceptFt },
+      { distanceNm: interceptNm, altitudeFt: interceptFt },
+    ]
+    if (!meetsLimits(path, i, a.distanceNm, interceptNm)) continue
+    out = [
+      ...out.slice(0, k + 1),
+      ...path.slice(1),
+      ...out.filter((p) => p.distanceNm > interceptNm),
+    ]
+  }
+  return out
+}
+
+/** Whether a stretch of path meets the descent's limits at every waypoint on it. */
+function meetsLimits(
+  path: readonly ProfilePoint[],
+  i: ProfileInputs,
+  fromNm: number,
+  toNm: number,
+): boolean {
+  return i.waypoints.every((wp, k) => {
+    if (wp.distanceNm <= fromNm + 1e-6 || wp.distanceNm > toNm + 1e-6) return true
+    const limits = descentLimitsAt(i, k)
+    const ft = altitudeAt(path, wp.distanceNm)
+    if (limits?.lowerFt !== undefined && ft < limits.lowerFt - 0.5) return false
+    if (limits?.upperFt !== undefined && ft > limits.upperFt + 0.5) return false
+    return true
+  })
 }
 
 /** A route waypoint with the altitude the profile plans there. */

@@ -2,7 +2,7 @@
 // and METARs: southern Norway, around the sample routes. Positions are close to the real
 // ones; the METARs are made up (each airport gets its own steady wind). Not for navigation.
 
-import type { NavAirport, NavMetar, NavRunway } from '~/sim'
+import type { NavAirport, NavIlsFrequency, NavMetar, NavRunway } from '~/sim'
 
 /**
  * A runway: designation, true heading of its primary end, length (m), and optionally its
@@ -10,12 +10,19 @@ import type { NavAirport, NavMetar, NavRunway } from '~/sim'
  */
 type MockRunway = readonly [string, number, number, number?, number?, number?, number?]
 
+/**
+ * A runway end's ILS (made up): the runway's index, its end (0 primary, 1 secondary),
+ * frequency, ident, and whether it has a glideslope (else a localizer only).
+ */
+type MockIls = readonly [number, 0 | 1, number, string, boolean]
+
 export interface MockAirport {
   ident: string
   name: string
   lat: number
   lon: number
   runways: readonly MockRunway[]
+  ils?: readonly MockIls[]
 }
 
 export const MOCK_AIRPORTS: readonly MockAirport[] = [
@@ -28,6 +35,12 @@ export const MOCK_AIRPORTS: readonly MockAirport[] = [
       ['01-19', 14, 3600, -0.003, -0.022, 1, 2],
       ['01-19', 14, 2950, 0.003, 0.022, 2, 1],
     ],
+    ils: [
+      [0, 0, 111.3, 'OSW', true],
+      [0, 1, 110.3, 'OSN', true],
+      [1, 0, 111.95, 'GME', true],
+      [1, 1, 110.55, 'GMN', true],
+    ],
   },
   {
     ident: 'ENBR',
@@ -35,6 +48,10 @@ export const MOCK_AIRPORTS: readonly MockAirport[] = [
     lat: 60.294,
     lon: 5.218,
     runways: [['17-35', 172, 2990]],
+    ils: [
+      [0, 0, 110.5, 'FL', true],
+      [0, 1, 109.9, 'FLS', true],
+    ],
   },
   {
     ident: 'ENZV',
@@ -52,6 +69,10 @@ export const MOCK_AIRPORTS: readonly MockAirport[] = [
     lat: 63.458,
     lon: 10.924,
     runways: [['09-27', 89, 2999]],
+    ils: [
+      [0, 0, 109.7, 'VN', true],
+      [0, 1, 110.3, 'VRS', false],
+    ],
   },
   {
     ident: 'ENTO',
@@ -143,18 +164,36 @@ export function mockMetar(airport: MockAirport): NavMetar {
   }
 }
 
+/** Norway's magnetic variation is a few degrees east: the localizer course is magnetic. */
+const MOCK_MAGVAR = 3
+
+/** A mock runway end's ILS as the sim reports it; none without one. */
+function mockIls(
+  airport: MockAirport,
+  index: number,
+  end: 0 | 1,
+  trueCourse: number,
+): NavIlsFrequency | undefined {
+  const found = airport.ils?.find(([i, e]) => i === index && e === end)
+  if (!found) return undefined
+  const [, , freqMHz, ident, hasGlideslope] = found
+  return {
+    icaoStruct: { type: 'V', region: 'EN', airport: airport.ident, ident },
+    name: `${hasGlideslope ? 'ILS' : 'LOC'} ${ident}`,
+    freqMHz,
+    localizerCourse: (((trueCourse - MOCK_MAGVAR) % 360) + 360) % 360,
+    hasGlideslope,
+    glideslopeAngle: hasGlideslope ? 3 : 0,
+  }
+}
+
 /** A mock airport as the sim's facility: its position and runways (no procedures). */
 export function mockAirportFacility(airport: MockAirport): NavAirport {
   const runways = airport.runways.map(
-    ([
-      designation,
-      direction,
-      length,
-      dLat = 0,
-      dLon = 0,
-      primary = 0,
-      secondary = 0,
-    ]): NavRunway => ({
+    (
+      [designation, direction, length, dLat = 0, dLon = 0, primary = 0, secondary = 0],
+      index,
+    ): NavRunway => ({
       latitude: airport.lat + dLat,
       longitude: airport.lon + dLon,
       direction,
@@ -166,6 +205,8 @@ export function mockAirportFacility(airport: MockAirport): NavAirport {
       secondaryElevation: 0,
       primaryThresholdLength: 0,
       secondaryThresholdLength: 0,
+      primaryILSFrequency: mockIls(airport, index, 0, direction),
+      secondaryILSFrequency: mockIls(airport, index, 1, direction + 180),
     }),
   )
   return {
@@ -178,4 +219,24 @@ export function mockAirportFacility(airport: MockAirport): NavAirport {
     arrivals: [],
     approaches: [],
   }
+}
+
+/** A sample route's airport with the mock airport's ILS on its runways (matched by name). */
+export function withMockIls(facility: NavAirport, airport: MockAirport): NavAirport {
+  const mock = mockAirportFacility(airport).runways
+  const runways = facility.runways.map((runway) => {
+    const same = mock.find(
+      (m) =>
+        m.designation === runway.designation &&
+        m.designatorCharPrimary === runway.designatorCharPrimary,
+    )
+    return same
+      ? {
+          ...runway,
+          primaryILSFrequency: same.primaryILSFrequency,
+          secondaryILSFrequency: same.secondaryILSFrequency,
+        }
+      : runway
+  })
+  return { ...facility, runways }
 }

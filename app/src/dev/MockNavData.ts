@@ -7,6 +7,7 @@ import {
   mockAirportFacility,
   mockMetar,
   mockRoute,
+  withMockIls,
 } from './domain'
 
 const airportIcao = (ident: string): NavIcao => ({ type: 'A', region: 'EN', airport: '', ident })
@@ -57,7 +58,8 @@ export class MockNavData implements NavData {
         await delay(60)
         const fromRoute = mockRoute(this.routeId)?.airports[icao.ident]
         const airport = mockAirport(icao.ident)
-        return fromRoute ?? (airport ? mockAirportFacility(airport) : null)
+        if (fromRoute) return airport ? withMockIls(fromRoute, airport) : fromRoute
+        return airport ? mockAirportFacility(airport) : null
       },
       loadFacility: async (icao): Promise<NavFacility | null> => {
         await delay(20)

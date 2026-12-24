@@ -15,7 +15,15 @@
   cursor: pointer;
 }
 
+/* The last row of a list: no line under it. */
+.row:last-child {
+  border-bottom: none;
+}
+
+/* Highlighted with rounded corners; its line steps aside so it doesn't bend round them. */
 .row:hover {
+  border-radius: var(--radius-sm);
+  border-bottom-color: transparent;
   background: var(--bg-card-hi);
 }
 

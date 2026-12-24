@@ -4,7 +4,7 @@ import type { BadgeTone } from '@nobs/ui'
 import type { ClimbTarget } from './climbTarget'
 import type { DescentGuidance } from './descentGuidance'
 import type { FlightProgress } from './flightProgress'
-import { formatDistance, formatDuration, formatInteger } from './format'
+import { formatAltitude, formatDistance, formatDuration, formatInteger } from './format'
 import type { ProfileBasis } from './profileAssumptions'
 
 export interface ResultValue {
@@ -76,13 +76,20 @@ function climbResults(
   }
 }
 
-/** The instruction under the descent V/S: too high first, it's the one that can't wait. */
+/**
+ * The instruction under the descent V/S: too high first, it's the one that can't wait; then
+ * a slowdown; then a level stretch.
+ */
 function descentCaption(guidance: DescentGuidance): string | undefined {
   if (guidance.tooHighFor) return `Too high for ${guidance.tooHighFor}`
-  const { slowdown } = guidance
-  if (!slowdown) return undefined
-  const when = slowdown.inNm > 0 ? `in ${formatDistance(slowdown.inNm)} nm` : 'now'
-  return `Slow to ${slowdown.kt} kt ${when}`
+  const { slowdown, level } = guidance
+  if (slowdown) {
+    const when = slowdown.inNm > 0 ? `in ${formatDistance(slowdown.inNm)} nm` : 'now'
+    return `Slow to ${slowdown.kt} kt ${when}`
+  }
+  if (level)
+    return `Level at ${formatAltitude(level.altitudeFt)} for ${formatDistance(level.forNm)} nm`
+  return undefined
 }
 
 /** A descent V/S with its instruction; the speed it's planned for is in the help. */
@@ -177,12 +184,12 @@ export function flightPlanResults(
   return descentResults(progress, descentRateFpm, descentGuidance)
 }
 
-/** "How is this planned?": the aircraft's own climb and descent, or the generic ones. */
+/** "How is this planned?": the aircraft's own climb or the generic one, and the 3° descent. */
 export function planningText(basis: ProfileBasis): string {
   const own = (fromAircraft: boolean) =>
     fromAircraft && basis.aircraftName ? ` (the ${basis.aircraftName}'s)` : ' (generic)'
   const climb = `a climb at ${basis.climbSpeedKt} kt, about ${formatInteger(basis.climbRateFpm)} fpm${own(basis.climbFromAircraft)}`
-  const descent = `a descent of about ${basis.descentAngleDeg.toFixed(1)}°${own(basis.descentFromAircraft)}`
+  const descent = `a ${basis.descentAngleDeg}° descent (the standard VNAV path)`
   const limits = "kept within the procedures' altitude limits. TOC and TOD follow from that."
   return `From the sim's flight plan: ${climb}, cruise at the plan's altitude and ${descent}, ${limits}`
 }

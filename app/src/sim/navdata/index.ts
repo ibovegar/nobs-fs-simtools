@@ -12,6 +12,7 @@ export type {
   NavFacility,
   NavFlightPlanRoute,
   NavIcao,
+  NavIlsFrequency,
   NavMetar,
   NavProcedure,
   NavProcedureLeg,

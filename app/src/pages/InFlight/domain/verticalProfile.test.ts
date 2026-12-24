@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { RoutePhase } from './route'
+import type { RoutePhase } from '~/flightPlan/domain'
 import {
   altitudeAt,
   computeVerticalProfile,
@@ -80,8 +80,49 @@ describe('computeVerticalProfile', () => {
       ],
     })
     expect(altitudeAt(p.points, 350)).toBeCloseTo(10000, 6)
-    expect(altitudeAt(p.points, 360)).toBeCloseTo(10000, 6)
     expect(p.todNm).toBeCloseTo(350 - 20000 / 300, 6)
+    // Then a continuous descent (no 17 nm level at 10,000 ft), level for the last 2 nm
+    // before the glide path, joined 8 nm out at 2,400 ft.
+    expect(altitudeAt(p.points, 360)).toBeCloseTo(8100, 6)
+    expect(altitudeAt(p.points, 390)).toBeCloseTo(2400, 6)
+    expect(altitudeAt(p.points, 392)).toBeCloseTo(2400, 6)
+    expect(altitudeAt(p.points, 396)).toBeCloseTo(1200, 6)
+  })
+
+  it('joins the glide path at the final approach fix, flown at its own gradient', () => {
+    const p = computeVerticalProfile({
+      ...base,
+      waypoints: [
+        at(0, 'departure'),
+        at(300, 'approach', { altitude: { kind: 'at', lowerFt: 6000, upperFt: 6000 } }),
+        at(390, 'approach', { altitude: { kind: 'atOrAbove', lowerFt: 3000 } }),
+        at(400, 'approach'),
+      ],
+      finalApproach: { fromIndex: 2, ftPerNm: 318 },
+    })
+    expect(altitudeAt(p.points, 300)).toBeCloseTo(6000, 6)
+    // Down gently to the FAF's altitude on the glide path, level for 2 nm, then 3°.
+    expect(altitudeAt(p.points, 388)).toBeCloseTo(3180, 6)
+    expect(altitudeAt(p.points, 390)).toBeCloseTo(3180, 6)
+    expect(altitudeAt(p.points, 395)).toBeCloseTo(1590, 6)
+    expect(altitudeAt(p.points, 344)).toBeCloseTo(6000 - 44 * (2820 / 88), 6)
+  })
+
+  it('stays level where a limit on the way needs it, and descends after it', () => {
+    const p = computeVerticalProfile({
+      ...base,
+      waypoints: [
+        at(0, 'departure'),
+        at(300, 'approach'),
+        at(340, 'approach', { altitude: { kind: 'atOrAbove', lowerFt: 6000 } }),
+        at(400, 'approach'),
+      ],
+      reference: { index: 1, altitudeFt: 6000 },
+    })
+    expect(altitudeAt(p.points, 320)).toBeCloseTo(6000, 6)
+    expect(altitudeAt(p.points, 340)).toBeCloseTo(6000, 6)
+    expect(altitudeAt(p.points, 365)).toBeCloseTo(6000 - 25 * (3600 / 50), 6)
+    expect(altitudeAt(p.points, 391)).toBeCloseTo(2400, 6)
   })
 
   it('stays up for an approach "at or above" limit', () => {
@@ -131,6 +172,26 @@ describe('computeVerticalProfile with a reference fix', () => {
     expect(altitudeAt(p.points, 400)).toBe(0)
     // Without it, the descent runs straight to the runway.
     expect(computeVerticalProfile({ ...base, waypoints }).todNm).toBeCloseTo(300, 6)
+  })
+
+  it('stays on the straight descent past a fix it may cross higher', () => {
+    const waypoints = [at(0, 'departure'), at(200), at(350, 'approach'), at(400, 'approach')]
+    const p = computeVerticalProfile({
+      ...base,
+      waypoints,
+      reference: { index: 2, altitudeFt: 3000, orHigher: true },
+    })
+    // The path from the runway is at 15,000 ft there: no level-off at 3,000.
+    expect(p.todNm).toBeCloseTo(300, 6)
+    expect(altitudeAt(p.points, 350)).toBeCloseTo(15000, 6)
+    expect(altitudeAt(p.points, 375)).toBeCloseTo(7500, 6)
+    // Lower than its floor there: raised to it, as with an "at" limit.
+    const close = computeVerticalProfile({
+      ...base,
+      waypoints,
+      reference: { index: 2, altitudeFt: 20000, orHigher: true },
+    })
+    expect(altitudeAt(close.points, 350)).toBeCloseTo(20000, 6)
   })
 
   it('runs straight to a picked fix, past the limits before it', () => {
@@ -183,7 +244,6 @@ describe('computeVerticalProfile with a reference fix', () => {
     })
     expect(altitudeAt(p.points, 300)).toBeCloseTo(5000, 6)
     expect(altitudeAt(p.points, 350)).toBeCloseTo(5000, 6)
-    expect(altitudeAt(p.points, 387.5)).toBeCloseTo(5000, 6)
     expect(altitudeAt(p.points, 400)).toBe(0)
     expect(p.todNm).toBeCloseTo(300 - 25000 / 300, 6)
   })

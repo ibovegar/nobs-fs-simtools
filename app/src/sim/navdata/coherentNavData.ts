@@ -30,8 +30,13 @@ import type {
 // answered by AvionicsRouteRequestResponse when an avionics package replies), then the
 // EFB, then ATC.
 
-/** Airport data to load: approaches | departures | arrivals | runways (SDK flags). */
-const AIRPORT_DATA_FLAGS = 1 | 2 | 4 | 64
+/**
+ * Airport data to load: approaches | departures | arrivals | frequencies | runways (SDK
+ * AirportFacilityDataFlags). Frequencies too: without them the runways come without their
+ * ILS / localizer frequencies (Microsoft's Garmin maps load Frequencies | Runways to draw
+ * localizers).
+ */
+const AIRPORT_DATA_FLAGS = 1 | 2 | 4 | 8 | 64
 /** A summary: the runways only (for the longest runway's length). */
 const SUMMARY_DATA_FLAGS = 64
 

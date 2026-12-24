@@ -1,8 +1,22 @@
-/* As wide as the card: the drawing is measured to it and centred. */
+/* Takes the height the card has left (down to a minimum): the drawing is measured to it
+   and centred. The drawing sits on top of it, out of the flow, so its size never feeds
+   back into the space it is measured from. */
 .frame {
-  display: flex;
-  justify-content: center;
+  position: relative;
+  flex: 1 1 0;
   width: 100%;
+  min-height: calc(240px * var(--ui-scale));
+}
+
+.canvas {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .svg {
@@ -68,6 +82,15 @@
   fill: var(--text-bright);
 }
 
+/* Under the aircraft: its outline in the background colour, so it stays clear over a
+   runway or the route. */
+.aircraftHalo {
+  fill: none;
+  stroke: var(--bg);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
 .headingLine {
   stroke: var(--yellow);
   stroke-width: 2;
@@ -110,6 +133,73 @@
 
 /* A runway's length, written along it: quieter than its numbers. */
 .runwayLength {
+  font-family: var(--font-mono);
+  font-size: calc(10px * var(--text-scale));
+  fill: var(--text-mid);
+}
+
+/* A runway end's ILS frequency, beside its number: quiet, like the length. */
+.runwayIls {
+  font-family: var(--font-mono);
+  font-size: calc(10px * var(--text-scale));
+  fill: var(--text-mid);
+}
+
+/* Runways to scale around the aircraft (grey: the aircraft stays the brightest thing), and
+   their approach courses: the flight plan's ILS in the accent, another ILS quieter, a runway
+   without one dashed. */
+.scaledRunway {
+  stroke: var(--text-mid);
+  stroke-width: 5;
+}
+
+.planCourse {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.ilsCourse {
+  stroke: var(--text-mid);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.plainCourse {
+  stroke: var(--text-mid);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+  stroke-linecap: round;
+}
+
+/* The flight plan: thin legs, small fixes with their names. */
+.planLeg {
+  stroke: var(--text-bright);
+  stroke-width: 1.5;
+}
+
+.planFix {
+  fill: var(--bg);
+  stroke: var(--text-bright);
+  stroke-width: 1.5;
+}
+
+.planFixName {
+  font-family: var(--font-mono);
+  font-size: calc(9px * var(--text-scale));
+  fill: var(--text-mid);
+}
+
+/* The faint ring halfway to the range ring. */
+.halfRing {
+  fill: none;
+  stroke: var(--border-mid);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+/* The range ring's distance (and the halfway ring's). */
+.range {
   font-family: var(--font-mono);
   font-size: calc(10px * var(--text-scale));
   fill: var(--text-mid);

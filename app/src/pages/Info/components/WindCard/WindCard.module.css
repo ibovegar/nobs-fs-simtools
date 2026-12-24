@@ -3,19 +3,32 @@
   border-color: var(--accent);
 }
 
-/* The heading-up switch in the graph's top-right corner (its canvas is empty there), quiet: just the words and the switch, no
-   box, as wide as they are (a Switch is a full-width boxed row; the element selector wins
-   over its own class). The whole row stays the hit target. */
-/* The graph, with the heading-up switch over its top-right corner. */
-.graph {
-  position: relative;
+/* The card takes the page's height, and the graph the card's: it grows with the panel. */
+.card {
+  flex-grow: 1;
 }
 
-button.headingUp {
+/* The graph, with its switches over its top-right corner. */
+.graph {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+}
+
+/* Heading up and Show FP, stacked close in the graph's top-right corner (its canvas is
+   empty there), quiet: just the words and the switch, no box, as wide as they are, and
+   shorter than a full control row (a Switch is a full-width boxed row; the element
+   selector wins over its own class). Each whole row stays the hit target. */
+.toggles {
   position: absolute;
   top: 0;
   right: 0;
+}
+
+button.toggle {
   width: auto;
+  min-height: calc(36px * var(--ui-scale));
   padding: 0;
   border: none;
   background: transparent;
@@ -23,6 +36,12 @@ button.headingUp {
   font-size: var(--font-size-sm);
 }
 
-button.headingUp span {
+button.toggle span {
   font-weight: 400;
+}
+
+/* The QNH beside the distances: hPa and inHg on one line, so it takes more of the row (the
+   doubled class outweighs the row's equal split). */
+.qnh.qnh {
+  flex-grow: 2.6;
 }

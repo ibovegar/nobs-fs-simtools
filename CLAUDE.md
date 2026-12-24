@@ -139,18 +139,20 @@ pages/
   pageRegistry.ts   the list of pages (tabs) in order
   Info/             Info.tsx: two tabs (useInfoTab, remembered). Aircraft: what the pilot
                     enters once and keeps (the callsign), the aircraft loaded in the sim
-                    (~/aircraft), the QNH. Airport: the nav display (wind)
+                    (~/aircraft), the QNH. Airport: the nav display (wind, the picked
+                    airport's ILS, its distances and QNH from its METAR)
                     + infoIcon (the tab's "i" icon: Lineicons has none)
     hooks/          useInfo (saved at once, survives closing the sim), useInfoTab, useAircraftSpeeds
                     (the sim's aircraft + its speeds; approach from the live weight)
                     usePressure (the sea-level pressure, polled every 2 s), useWind (wind +
                     true heading, 2 Hz while shown), useWindSource (aircraft or a picked
                     airport, heading up; saved), useAirportWind (the airport's METAR, every 10 min),
-                    useAirportData (its runways + elevation, loaded once),
+                    useAirportData (its runways with their ILS + elevation, loaded once),
+                    useFlightPlanView (Show FP: the route's fixes + the destination's ILS),
                     useAircraftFix (position, altitude, heading: 1 Hz while an airport is picked),
                     useAirportSearch (nearest airports on opening + the sim's code search)
-    containers/     AircraftPanel (the Aircraft tab), WindPanel: the wind card's state
-                    (source, airport dropdown)
+    containers/     AircraftPanel (the Aircraft tab), WindPanel: the Airport tab (the wind
+                    card's state: source, airport dropdown)
     components/     CallsignCard (alphanumeric Keypad), AircraftCard (the sim's aircraft
                     and its climb / cruise / descent / approach speeds),
                     PressureCard (QNH in hPa and inHg), WindCard (Aircraft button + airport
@@ -159,8 +161,11 @@ pages/
                     arrow from outside the ring; readouts under it)
     domain/         callsign (ICAO rules: A–Z, 0–9, at most 7), speedReadouts (the
                     aircraft card's speed readouts and their help texts), pressure
-                    (QNH in hPa / inHg), wind (the graphic + readouts for the aircraft or a
-                    METAR), airportSearch (suggestions: ranking, names
+                    (QNH in hPa / inHg; an airport's from its METAR's Q / A group),
+                    ilsFrequencies (each runway end's ILS frequency, the runway end to
+                    land on), ilsApproach (the range ring around the aircraft: Auto or picked;
+                    runways + approach courses to scale), planOverlay (the flight plan's
+                    legs and fixes in the graphic), wind (the graphic + readouts for the aircraft or a METAR), airportSearch (suggestions: most recent + closest, ranking, names
                     typed without Æ/Ø/Å, distances), runwayDiagram (runways to scale
                     in the compass, their lengths beside them, the end with the most headwind)
   Notes/            Notes.tsx
@@ -170,14 +175,14 @@ pages/
     domain/         atcFields (ATC input rules), ink (stroke geometry)
   InFlight/         InFlight.tsx
     hooks/          useInFlightTool (TOD calculator / Flight plan / GS tab), useTopOfDescent,
-                    useFlightPlanRoute (loads the sim's flight plan + facilities once / on
-                    change), useFlightPlanProfile (profile, TOC / TOD, live progress),
+                    useFlightPlanProfile (the route from ~/flightPlan: profile, TOC / TOD,
+                    live progress),
                     useClimbTarget (climb speed + V/S to hold it, polled only in the climb),
                     useGlideslope, useManualDistanceCountdown, inFlightSimVars
     containers/     the three tabs: DescentCalculator, FlightPlanProfile
                     (+ CalculatorTod: the calculator's descent when there's no flight plan),
                     GlideslopeMonitor
-    components/     Flight plan (read-only, no settings): FlightPlanOverview (phase,
+    components/     Flight plan (read-only but the cruise altitude): FlightPlanOverview (phase,
                     one readout + RouteProfile side view), WaypointList (collapsible; its
                     rows in sub-folders: WaypointRow, WaypointTableHeader, TableRow /
                     TableCell), FlightPlanMessage, CalculatorTodCard.
@@ -185,20 +190,24 @@ pages/
                     GlidepathCard (V/S for the angle), RunwayCard. Shared: SimValueField
     domain/         topOfDescent (the calculator: one descent speed, live V/S),
                     descentMath, glidepath (V/S + path angle), glideslope (position and
-                    deviation vs a runway), format, glideslopeSetup. Flight plan: geo
-                    (great circles), route (EFB route + procedures → waypoints with
-                    limits), verticalProfile (climb / descent passes, TOC / TOD),
+                    deviation vs a runway), format, glideslopeSetup. Flight plan (the
+                    route itself is in ~/flightPlan): verticalProfile (climb / descent passes, TOC / TOD,
+                    3° final from the FAF, CDO: long level stretches become a gentle descent
+                    with 2 nm level before the glide path),
                     climbAnchor (in flight the climb ahead is planned from the
                     aircraft; TOC stays where cruise was reached),
                     climbTarget (the V/S that holds the climb speed, from live energy),
                     descentReference (the fix the TOD is planned to: first approach
-                    fix with an altitude, or the pilot's pick),
-                    descentGuidance (speed to hold, live V/S to the reference, slowdown cue),
+                    fix with an altitude, crossed higher on the straight descent when its limit
+                    is "at or above"; or the pilot's pick),
+                    descentGuidance (speed to hold, live V/S to the reference, never below the
+                    planned path (0 on a level stretch), slowdown / level cue),
                     flightProgress (position on route, phase, path deviation),
-                    profileChart (side-view geometry), profileAssumptions (fixed climb /
-                    descent), calculatorProfile (the calculator's descent as a side view),
+                    profileChart (side-view geometry), profileAssumptions (generic climb,
+                    always the 3° descent), calculatorProfile (the calculator's descent as a side view),
                     flightPlanResults (the results box per phase), waypointTable (the
-                    waypoint list's rows)
+                    waypoint list's rows), cruiseLevel (the cruise altitude planned at:
+                    the plan's, the pilot's (saved per route) or assumed)
   Planning/         Planning.tsx
                     shows TakeoffPlan for the sim's aircraft (~/aircraft) when it has
                     takeoff data, or UnknownAircraftCard
@@ -222,8 +231,9 @@ pages/
                     is connected) + FilterOptionsCard, or one "Not running" card. An apps-menu page
                     (no tab), openable only while the app runs (needsCursorCloak; App probes it
                     with useCursorCloakRunning every 5 s while the panel is open).
-                    The only page that talks to something other than the sim: the app's
-                    localhost API (http://127.0.0.1:47815), polled only while the page is open
+                    The only page that talks to something other than the sim (besides
+                    ~/flightPlan's SimBrief fallback): the app's localhost API
+                    (http://127.0.0.1:47815), polled only while the page is open
     hooks/          useCursorCloakRunning (used by App), useCursorCloak (10 Hz while
                     connected for the live trail, every 2 s while not; optimistic changes,
                     stale polls dropped), cloakClient (XMLHttpRequest)
@@ -233,10 +243,19 @@ pages/
                     deadzoneDiagram (the diagram's geometry, the same drawing as the app's
                     window; a tap → radius)
   Settings/         Settings.tsx: Colour theme (round swatches), Size (UI scale + text size),
-                    drag direction. + resetIcon (Lineicons has no undo / reset)
-    components/     ResetButton ("reset to default" inside a Stepper), ThemeSwatch (a colour
-                    theme as a round button painted in its colours)
-    domain/         themeSwatches (each theme's swatch colours)
+                    SimBrief Pilot ID (SimbriefCard: numeric Keypad), drag direction
+    components/     ThemeSwatch (a colour theme as a round button painted in its colours)
+    domain/         themeSwatches (each theme's swatch colours), simbriefId (keypad rules)
+flightPlan/         the sim's flight plan as a positioned route, shared by In flight and Info:
+                    domain/ (pure: geo (great circles), route (EFB route + procedures →
+                    waypoints with limits), simbrief (a SimBrief OFP → the same plan shape,
+                    fixes as positions)), hooks/ (useFlightPlanRoute: loads the plan +
+                    facilities once / on change, cached for the sim session; off while
+                    not needed. Without a plan in the sim: the pilot's latest SimBrief plan
+                    (Settings' Pilot ID), fetched once a session / on Reload by
+                    simbriefClient (XMLHttpRequest to SimBrief's JSON feed;
+                    latestSimbriefPlan: the one shared fetch, also used by Info's
+                    useFlightPlanAirport))
 aircraft/           the aircraft SimTools recognises in the sim (no picker, anywhere):
                     catalogue.ts (AIRCRAFT: id, name, match on TITLE / ATC MODEL,
                     optional performance; detectAircraft), performance.ts (climb /
@@ -252,12 +271,13 @@ components/         views shared by 2+ pages (or by App): AppsMenu (the tab stri
                     SimValueField (live sim value or manual entry),
                     FieldButton (the small accent button inside a field: a Stepper's or a
                     TextInput's endAdornment), SimFillButton (a FieldButton: "fill from the
-                    sim" in a Stepper, read on tap)
+                    sim" in a Stepper, read on tap), ResetButton ("reset to default" inside
+                    a Stepper; + resetIcon: Lineicons has no undo / reset)
                     Dock (docks its children, e.g. a Keypad, at the bottom of the panel over
                     the page, leaving room and keeping a field in view)
 providers/          every React context provider + its hook: StorageProvider (useStorage),
                     SettingsProvider (useSettings: colour theme / UI scale / text size / active page /
-                    drag-scroll direction),
+                    drag-scroll direction / SimBrief Pilot ID),
                     SimProvider (useSim: bridge + panel visibility), and AppProviders, which
                     nests them in dependency order: Storage → Settings (+ ThemeProvider) → Sim
 sim/                the only code that talks to MSFS. SimBridge.ts (interface),
@@ -279,11 +299,12 @@ storage/            KeyValueStorage.ts (sim DataStorage | localStorage | memory)
 | `diagnostics/` (any layer but domain may log) | nothing app-side |
 | `components/` (shared views) | `@nobs/ui` |
 | `pages/<Page>/<Page>.tsx` | its own `./hooks`, `./containers`, `./components`, `./domain`; `~/aircraft`, `~/providers`, `~/sim`, `~/storage`, `@nobs/ui` |
-| `pages/<Page>/hooks/` | its page's domain, `~/aircraft`, `~/providers`, `~/sim`, `~/storage`, `@nobs/ui` |
-| `pages/<Page>/containers/` | its page's hooks, components and domain, `~/aircraft`, `~/providers`, `~/sim`, `~/storage`, `@nobs/ui` |
+| `pages/<Page>/hooks/` | its page's domain, `~/aircraft`, `~/flightPlan`, `~/providers`, `~/sim`, `~/storage`, `@nobs/ui` |
+| `pages/<Page>/containers/` | its page's hooks, components and domain, `~/aircraft`, `~/flightPlan`, `~/providers`, `~/sim`, `~/storage`, `@nobs/ui` |
 | `aircraft/` | `~/sim`, `@nobs/ui` |
+| `flightPlan/` | `~/diagnostics`, `~/providers`, `~/sim` (its `domain/`: nothing app-side) |
 | `pages/<Page>/components/` | its page's domain, `~/components`, `@nobs/ui` |
-| `pages/<Page>/domain/` | nothing app-side (type-only imports from `@nobs/ui` are fine) |
+| `pages/<Page>/domain/` | nothing app-side but the pure `~/flightPlan/domain` (type-only imports from `@nobs/ui` are fine) |
 | `providers/` | types only from `~/sim` / `~/storage` (see Providers below) |
 
 Dependencies point one way: App → page → containers → components → domain, and never

@@ -71,6 +71,8 @@ function runway(best: [boolean, boolean], planned: [boolean, boolean] = [false, 
     y: 0,
     best: best[i],
     planned: planned[i],
+    ils: undefined,
+    clearPx: 0,
   })
   const shape: RunwayShape = {
     key: 'rw',
@@ -97,6 +99,24 @@ describe('approachLines', () => {
     const [line] = approachLines([runway([false, false], [true, false])], 10, 92)
     expect(line).toMatchObject({ kind: 'planned', y1: -50 })
     expect(line?.y2).toBeCloseTo(-92)
+  })
+
+  it("starts past an end's label when it reaches further (an ILS block)", () => {
+    const shape = runway([false, true])
+    const withIls: RunwayShape = {
+      ...shape,
+      labels: [shape.labels[0], { ...shape.labels[1], clearPx: 30 }],
+    }
+    const [line] = approachLines([withIls], 10, 92)
+    expect(line?.y1).toBe(40 + 34)
+  })
+
+  it('runs past the ring to endR', () => {
+    const [line] = approachLines([runway([false, true])], 10, 92, 120)
+    expect(line?.y1).toBe(50)
+    expect(line?.y2).toBeCloseTo(120)
+    // It leaves the compass straight down.
+    expect(line?.exitDeg).toBeCloseTo(180)
   })
 
   it('draws none without either, or when the runway already reaches the ring', () => {

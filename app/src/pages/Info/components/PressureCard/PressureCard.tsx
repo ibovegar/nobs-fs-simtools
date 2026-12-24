@@ -1,28 +1,26 @@
 import { Card, Readout, ReadoutGroup } from '@nobs/ui'
-import type { PressureReadouts } from '~/pages/Info/domain'
+import type { PressureCardView } from '~/pages/Info/domain'
 
 interface PressureCardProps {
-  pressure: PressureReadouts
+  pressure: PressureCardView
 }
 
-/** The sea-level pressure (QNH) where the aircraft is, in hPa and inHg side by side. */
+/**
+ * A sea-level pressure (QNH) in hPa and inHg side by side: where the aircraft is, or at an
+ * airport (its METAR).
+ */
 export function PressureCard(props: PressureCardProps) {
   const { pressure } = props
 
   return (
-    <Card title="Barometric pressure">
+    <Card title={pressure.title} hint={pressure.hint}>
       <ReadoutGroup divided>
-        <Readout
-          label="QNH"
-          help="The sea-level pressure where you are, from the sim's weather. Set it on the altimeter to read your altitude above sea level. Used in Europe and most of the world."
-          value={pressure.hpa}
-          unit="hPa"
-        />
+        <Readout label="QNH" help={pressure.qnhHelp} value={pressure.readouts.hpa} unit="hPa" />
         <Readout
           label="Altimeter"
-          help="The same pressure in inches of mercury, as given in the US and Canada."
+          help={pressure.altimeterHelp}
           helpLabel="What is Altimeter?"
-          value={pressure.inhg}
+          value={pressure.readouts.inhg}
           unit="inHg"
         />
       </ReadoutGroup>

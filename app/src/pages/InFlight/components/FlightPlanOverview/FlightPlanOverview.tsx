@@ -2,6 +2,7 @@ import {
   Badge,
   type BadgeTone,
   Divider,
+  Field,
   Readout,
   ReadoutGroup,
   Section,
@@ -9,11 +10,19 @@ import {
   SectionMedia,
   SegmentedControl,
   Stack,
+  Stepper,
 } from '@nobs/ui'
 import type { ReactNode } from 'react'
+import { ResetButton, SimFillButton } from '~/components'
 import {
   type AircraftOnRoute,
   type ClimbTarget,
+  CRUISE_MAX_FT,
+  CRUISE_MIN_FT,
+  CRUISE_STEPS_FT,
+  type CruiseLevel,
+  cruiseField,
+  cruiseRouteText,
   type DescentGuidance,
   type FlightPlanStatus,
   type FlightProgress,
@@ -48,9 +57,12 @@ const VIEWS = [
 interface FlightPlanOverviewProps {
   /** 'ENGM 01L → ENBR 17' */
   title: string
-  cruiseFt: number
-  /** False when the plan has no cruise altitude and a default is assumed. */
-  cruiseFromPlan: boolean
+  /** The cruise altitude planned at: the plan's, the pilot's, or an assumed one. */
+  cruise: CruiseLevel
+  /** Plan at another cruise altitude; undefined returns to the plan's. */
+  onCruiseChange: (ft: number | undefined) => void
+  /** Set the cruise altitude from the aircraft's; omitted without a sim altitude. */
+  onFillCruise?: () => void
   profile: VerticalProfile
   waypoints: readonly PlannedWaypoint<RouteWaypoint>[]
   progress: FlightProgress
@@ -82,8 +94,9 @@ interface FlightPlanOverviewProps {
 export function FlightPlanOverview(props: FlightPlanOverviewProps) {
   const {
     title,
-    cruiseFt,
-    cruiseFromPlan,
+    cruise,
+    onCruiseChange,
+    onFillCruise,
     profile,
     waypoints,
     progress,
@@ -100,8 +113,21 @@ export function FlightPlanOverview(props: FlightPlanOverviewProps) {
     onSelectReference,
   } = props
   const badge = STATUS_BADGE[progress.status]
-  const cruise = cruiseFromPlan ? formatAltitude(cruiseFt) : `${formatAltitude(cruiseFt)} assumed`
-  const routeLabel = `${title}  ·  ${cruise}`
+  const routeLabel = `${title}  ·  ${cruiseRouteText(cruise)}`
+  const cruiseHelp = cruiseField(cruise)
+  const resetCruise = cruiseHelp.resetWhat && (
+    <ResetButton what={cruiseHelp.resetWhat} onClick={() => onCruiseChange(undefined)} />
+  )
+  const cruiseButtons = (
+    <>
+      {resetCruise}
+      <SimFillButton
+        what="cruise altitude"
+        disabled={!onFillCruise}
+        onClick={() => onFillCruise?.()}
+      />
+    </>
+  )
   const statusBadge = (
     <Badge tone={badge.tone} dot pulse={badge.pulse}>
       {badge.label}
@@ -140,13 +166,27 @@ export function FlightPlanOverview(props: FlightPlanOverviewProps) {
           />
         </SectionMedia>
         <SectionContent>
-          <SegmentedControl
-            label="Profile view"
-            options={VIEWS}
-            value={view}
-            onChange={onViewChange}
-            size="sm"
-          />
+          <Stack>
+            <SegmentedControl
+              label="Profile view"
+              options={VIEWS}
+              value={view}
+              onChange={onViewChange}
+              size="sm"
+            />
+            <Field label="Cruise altitude" help={cruiseHelp.help}>
+              <Stepper
+                value={cruise.ft}
+                onChange={onCruiseChange}
+                endAdornment={cruiseButtons}
+                steps={CRUISE_STEPS_FT}
+                min={CRUISE_MIN_FT}
+                max={CRUISE_MAX_FT}
+                unit={cruiseHelp.unit}
+                format={formatAltitude}
+              />
+            </Field>
+          </Stack>
         </SectionContent>
       </Section>
     </>

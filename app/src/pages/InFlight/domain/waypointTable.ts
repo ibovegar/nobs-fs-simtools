@@ -1,8 +1,9 @@
 // The flight plan's waypoint table as ready-to-show rows: what each cell says and how the
 // row looks, so the view only lays them out.
+
+import type { RoutePhase, RouteWaypoint } from '~/flightPlan/domain'
 import { canBeDescentReference, type DescentReference } from './descentReference'
 import { formatAltitude, formatAltitudeLimit, formatDistance, formatSpeedLimit } from './format'
-import type { RoutePhase, RouteWaypoint } from './route'
 import type { PlannedWaypoint, VerticalProfile } from './verticalProfile'
 
 const PHASE_LABEL: Record<RoutePhase, string> = {
@@ -176,7 +177,9 @@ export function referenceNote(
 ): string {
   const wp = waypoints[reference.index]?.waypoint
   const name = wp?.runway ? `runway ${wp.runway}` : (wp?.ident ?? 'the runway')
-  const at = reference.altitudeFt !== undefined ? ` at ${altitudeText(reference.altitudeFt)}` : ''
+  const crossing = reference.orHigher ? 'at or above' : 'at'
+  const at =
+    reference.altitudeFt !== undefined ? ` ${crossing} ${altitudeText(reference.altitudeFt)}` : ''
   switch (reference.source) {
     case 'default':
       return `TOD planned to ${name}${at}, the first approach fix with an altitude. Tap a fix's flag to plan to it instead.`

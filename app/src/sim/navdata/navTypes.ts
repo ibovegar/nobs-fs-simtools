@@ -107,6 +107,23 @@ export interface NavApproach {
   finalLegs: readonly NavProcedureLeg[]
 }
 
+/**
+ * A runway end's ILS or localizer (msfs-sdk `FacilityILSFrequency`). A frequency of 0 (or
+ * none) means the end has none.
+ */
+export interface NavIlsFrequency {
+  /** 2024 struct form of the localizer's identifier; older data only has `icao`. */
+  icaoStruct?: NavIcao
+  icao?: string
+  name?: string
+  freqMHz?: number
+  /** Degrees magnetic (msfs-sdk: "the course, in degrees magnetic, for this localizer"). */
+  localizerCourse?: number
+  hasGlideslope?: boolean
+  /** Degrees. */
+  glideslopeAngle?: number
+}
+
 /** Both directions of one physical runway. Lengths and elevations in metres. */
 export interface NavRunway {
   latitude: number
@@ -122,6 +139,9 @@ export interface NavRunway {
   secondaryElevation: number
   primaryThresholdLength: number
   secondaryThresholdLength: number
+  /** The primary end's ILS / localizer, loaded with the runways. */
+  primaryILSFrequency?: NavIlsFrequency
+  secondaryILSFrequency?: NavIlsFrequency
 }
 
 /** Any facility: a position. */

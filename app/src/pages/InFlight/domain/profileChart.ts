@@ -2,8 +2,8 @@
 // shows, axis ticks, clipping the profile to the view, and which waypoint labels fit.
 // Pure and unit-tested.
 
+import type { SpeedConstraint } from '~/flightPlan/domain'
 import type { ProfileView } from './profileAssumptions'
-import type { SpeedConstraint } from './route'
 import {
   altitudeAt,
   type ProfilePoint,

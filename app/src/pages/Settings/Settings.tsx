@@ -12,7 +12,8 @@ import {
   THEME_OPTIONS,
   themes,
 } from '@nobs/ui'
-import { ResetButton, ThemeSwatch } from '~/pages/Settings/components'
+import { ResetButton } from '~/components'
+import { SimbriefCard, ThemeSwatch } from '~/pages/Settings/components'
 import { themeSwatches } from '~/pages/Settings/domain'
 import { DEFAULT_SETTINGS, useSettings, useSim } from '~/providers'
 import type { SimSource } from '~/sim'
@@ -44,7 +45,8 @@ const SOURCE_BADGE: Record<SimSource, { tone: BadgeTone; label: string }> = {
 }
 
 /**
- * Settings page: colour theme, UI scale and text size, drag-to-scroll direction, plus version and
+ * Settings page: colour theme, UI scale and text size, the SimBrief Pilot ID, drag-to-scroll
+ * direction, plus version and
  * sim connection status.
  */
 export function Settings() {
@@ -111,6 +113,11 @@ export function Settings() {
           </Field>
         </Stack>
       </Card>
+
+      <SimbriefCard
+        pilotId={settings.simbriefPilotId}
+        onChange={(simbriefPilotId) => updateSettings({ simbriefPilotId })}
+      />
 
       <Card
         title="Drag to scroll"

@@ -1,4 +1,29 @@
 // In flight's pure maths, formatting and setup — no React. Unit-tested.
+
+export {
+  type AltitudeConstraint,
+  type BuiltRoute,
+  buildRoute,
+  type CollectedRoute,
+  collectRouteFixes,
+  describeRoute,
+  fixesToLoad,
+  greatCircleNm,
+  icaoKey,
+  initialBearingDeg,
+  isSamePlan,
+  type LatLon,
+  offsetLatLon,
+  type PlanAirport,
+  type PlanRoute,
+  planCruiseFt,
+  type RouteFix,
+  type RouteIcao,
+  type RoutePhase,
+  type RouteWaypoint,
+  type SpeedConstraint,
+  THRESHOLD_HEIGHT_FT,
+} from '~/flightPlan/domain'
 export { type CalculatorProfile, calculatorProfile } from './calculatorProfile'
 export {
   type ClimbAnchor,
@@ -12,6 +37,18 @@ export {
   type ClimbTarget,
   climbRateToHold,
 } from './climbTarget'
+export {
+  CRUISE_MAX_FT,
+  CRUISE_MIN_FT,
+  CRUISE_STEPS_FT,
+  type CruiseFieldView,
+  type CruiseLevel,
+  type CruiseSource,
+  cruiseField,
+  cruiseFromAltitude,
+  cruiseLevel,
+  cruiseRouteText,
+} from './cruiseLevel'
 export { type DescentGuidance, descentGuidance } from './descentGuidance'
 export { advanceDistance, FEET_PER_NM, MIN_GROUNDSPEED_KT, rateForAngle } from './descentMath'
 export {
@@ -19,6 +56,7 @@ export {
   type DescentReference,
   type DescentReferenceSource,
   descentTarget,
+  finalApproachFixIndex,
   referenceAltitudeFt,
   resolveDescentReference,
 } from './descentReference'
@@ -29,6 +67,11 @@ export {
   fixTooltip,
   speedLimitText,
 } from './fixTooltip'
+export {
+  type FlightPlanMessageStatus,
+  type FlightPlanMessageView,
+  flightPlanMessage,
+} from './flightPlanMessage'
 export {
   type FlightPlanResults,
   flightPlanResults,
@@ -53,8 +96,8 @@ export {
   formatInteger,
   formatRate,
   formatSpeedLimit,
+  TRANSITION_ALTITUDE_FT,
 } from './format'
-export { greatCircleNm, initialBearingDeg, type LatLon, offsetLatLon } from './geo'
 export {
   GLIDEPATH_DEG,
   GLIDEPATH_TABLE_SPEEDS,
@@ -95,6 +138,8 @@ export {
   angleForGradientDeg,
   CLIMB_FT_PER_NM,
   DESCENT_FT_PER_NM,
+  FINAL_APPROACH_DEG,
+  FINAL_APPROACH_FT_PER_NM,
   GENERIC_PROFILE_BASIS,
   gradientFtPerNm,
   PROFILE_ASSUMPTIONS,
@@ -122,26 +167,6 @@ export {
   type ViewRange,
   viewRange,
 } from './profileChart'
-export {
-  type AltitudeConstraint,
-  type BuiltRoute,
-  buildRoute,
-  type CollectedRoute,
-  collectRouteFixes,
-  describeRoute,
-  fixesToLoad,
-  icaoKey,
-  isSamePlan,
-  type PlanAirport,
-  type PlanRoute,
-  planCruiseFt,
-  type RouteFix,
-  type RouteIcao,
-  type RoutePhase,
-  type RouteWaypoint,
-  type SpeedConstraint,
-  THRESHOLD_HEIGHT_FT,
-} from './route'
 export {
   angleForVerticalSpeed,
   DEFAULT_DESCENT_SPEED_KIAS,

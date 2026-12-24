@@ -8,6 +8,7 @@ import {
   metarKnots,
   windStrength,
   windView,
+  withAircraftRange,
 } from './wind'
 
 describe('windView', () => {
@@ -174,5 +175,94 @@ describe('compassLabel', () => {
     expect(compassLabel(270)).toEqual({ text: 'W', cardinal: true })
     expect(compassLabel(30)).toEqual({ text: '30', cardinal: false })
     expect(compassLabel(330)).toEqual({ text: '330', cardinal: false })
+  })
+})
+
+describe('withAircraftRange', () => {
+  const marker = { kind: 'airport' as const, bearingDeg: 0, headingDeg: undefined, lines: ['ENVA'] }
+  // A north-south runway 2 nm long at 60° N 10° E, landing on 36; an ILS.
+  const landing = {
+    name: '36',
+    headingDeg: 0,
+    kind: 'ILS' as const,
+    frequency: '110.30',
+    runway: {
+      latitude: 60,
+      longitude: 10,
+      direction: 180,
+      designation: '18-36',
+      length: 3704,
+      designatorCharPrimary: 0,
+      designatorCharSecondary: 0,
+    },
+  }
+  const view = { ...windView(45, 14, 0), marker }
+  const aircraft = (nmNorth: number) => ({ lat: 60 + nmNorth / 60, lon: 10, headingDeg: 0 })
+
+  it('in range: the runway drawn with the airport label beside it, no ring marker', () => {
+    const near = withAircraftRange(view, { aircraft: aircraft(-3), landing, range: 'auto' })
+    expect(near.rangeRing?.rangeText).toBe('5 nm')
+    expect(near.approach?.inRange).toBe(true)
+    expect(near.approach?.label.map((l) => l.text)).toEqual(['ENVA'])
+    expect(near.marker).toBeUndefined()
+  })
+
+  it('out of a fixed range: the ring marker as before', () => {
+    const far = withAircraftRange(view, { aircraft: aircraft(-60), landing, range: 10 })
+    expect(far.approach?.inRange).toBe(false)
+    expect(far.marker).toEqual(marker)
+  })
+
+  it('beyond Auto without a plan: the view as it was', () => {
+    expect(withAircraftRange(view, { aircraft: aircraft(-60), landing, range: 'auto' })).toBe(view)
+  })
+
+  it("with a flight plan: Auto fits the next fix, the plan's ILS drawn as the plan's", () => {
+    const plan = {
+      fixes: [
+        { ident: 'NEAR', lat: 60 - 50 / 60, lon: 10 },
+        { ident: 'LAND', lat: 60, lon: 10 },
+      ],
+      ils: landing,
+    }
+    // 60 nm out, heading north: the next fix (NEAR) 10 nm ahead → 20 nm.
+    const shown = withAircraftRange(view, {
+      aircraft: aircraft(-60),
+      landing: undefined,
+      range: 'auto',
+      plan,
+    })
+    expect(shown.rangeRing?.rangeText).toBe('20 nm')
+    expect(shown.planRoute?.fixes.map((f) => f.ident)).toEqual(['NEAR'])
+    expect(shown.planIls?.kind).toBe('plan')
+    // Landing on the plan's runway: one drawing, as the plan's.
+    const same = withAircraftRange(view, { aircraft: aircraft(-3), landing, range: 'auto', plan })
+    expect(same.approach?.kind).toBe('plan')
+    expect(same.planIls).toBeUndefined()
+  })
+
+  it('Whole plan: out to the farthest fix, the names left off far out', () => {
+    const plan = {
+      fixes: [
+        { ident: 'NEAR', lat: 60 - 50 / 60, lon: 10 },
+        { ident: 'FAR', lat: 60 + 200 / 60, lon: 10 },
+      ],
+      ils: undefined,
+    }
+    const whole = withAircraftRange(view, {
+      aircraft: aircraft(-60),
+      landing: undefined,
+      range: 'plan',
+      plan,
+    })
+    // FAR is 260 nm away: 260 / 0.85 = 306 → 350 nm.
+    expect(whole.rangeRing?.rangeText).toBe('350 nm')
+    expect(whole.planRoute?.fixes.map((f) => f.ident)).toEqual(['', ''])
+  })
+
+  it('leaves the view as it is without a runway or a plan', () => {
+    expect(withAircraftRange(view, { aircraft: aircraft(0), landing: undefined, range: 10 })).toBe(
+      view,
+    )
   })
 })

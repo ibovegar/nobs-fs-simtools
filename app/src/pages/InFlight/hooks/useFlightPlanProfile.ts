@@ -3,20 +3,24 @@ import {
   type Aircraft,
   climbGradientFtPerNm,
   climbRateFpm,
-  descentGradientFtPerNm,
   descentSpeedKias,
   useSimAircraft,
 } from '~/aircraft'
+import { type LoadedRoute, useFlightPlanRoute } from '~/flightPlan'
 import {
   type AircraftOnRoute,
-  angleForGradientDeg,
+  type CruiseLevel,
   climbAnchor,
   computeVerticalProfile,
+  cruiseFromAltitude,
+  cruiseLevel,
   type DescentGuidance,
   type DescentReference,
   descentGuidance,
   descentTarget,
+  FINAL_APPROACH_FT_PER_NM,
   type FlightProgress,
+  finalApproachFixIndex,
   flightProgress,
   GENERIC_PROFILE_BASIS,
   gradientFtPerNm,
@@ -39,7 +43,6 @@ import { useSimVars } from '~/sim'
 import { usePersistentState } from '~/storage'
 import { FLIGHT_PLAN_SIM_VARS } from './inFlightSimVars'
 import { useClimbTarget } from './useClimbTarget'
-import { type LoadedRoute, useFlightPlanRoute } from './useFlightPlanRoute'
 
 export interface FlightPlanView {
   route: LoadedRoute
@@ -47,9 +50,8 @@ export interface FlightPlanView {
   profile: VerticalProfile
   /** The fix the descent from cruise (TOD) is planned to. */
   reference: DescentReference
-  cruiseFt: number
-  /** False when the plan has no cruise altitude and the fallback is assumed. */
-  cruiseFromPlan: boolean
+  /** The cruise altitude planned at: the plan's, the pilot's, or an assumed one. */
+  cruise: CruiseLevel
   /** The climb and descent the profile is planned with: the aircraft's, or generic. */
   basis: ProfileBasis
   progress: FlightProgress
@@ -69,7 +71,7 @@ const GUIDED_STATUSES: readonly FlightProgress['status'][] = [
 ]
 
 /**
- * State behind the (read-only) Flight plan tab: the sim's flight plan as a route, the
+ * State behind the Flight plan tab (read-only but for the cruise altitude): the sim's flight plan as a route, the
  * planned vertical profile with TOC and TOD (the aircraft's climb / descent when SimTools
  * has its figures, generic ones otherwise), and where
  * the aircraft is along it. The route is loaded once (and on change); only the aircraft
@@ -94,13 +96,31 @@ export function useFlightPlanProfile() {
     route: string
     tocNm: number | undefined
   }>('inflight.plan.reachedToc.v1', { route: '', tocNm: undefined })
+  // The cruise altitude the pilot set for this route (ATC or the weather gave another
+  // level); undefined: the plan's. Saved, so it survives closing the panel.
+  const [pilotCruise, setPilotCruise] = usePersistentState<{
+    route: string
+    ft: number | undefined
+  }>('inflight.plan.cruise.v1', { route: '', ft: undefined })
   const sim = useSimVars(FLIGHT_PLAN_SIM_VARS, 1)
   const { aircraft: simAircraft } = useSimAircraft()
 
+  const loadedRouteKey = state.status === 'ready' ? routeKeyOf(state.route) : undefined
+  const pilotCruiseFt = pilotCruise.route === loadedRouteKey ? pilotCruise.ft : undefined
   const plan =
     state.status === 'ready'
-      ? planFlight(state.route, simAircraft, referenceKey || undefined)
+      ? planFlight(state.route, simAircraft, referenceKey || undefined, pilotCruiseFt)
       : undefined
+
+  /** Plan at another cruise altitude; undefined returns to the plan's. */
+  const setCruiseFt = (ft: number | undefined) => {
+    if (loadedRouteKey !== undefined) setPilotCruise({ route: loadedRouteKey, ft })
+  }
+  /** The aircraft's altitude (already polled here) as the cruise altitude. */
+  const fillCruiseFromSim =
+    sim.altitude === undefined
+      ? undefined
+      : () => setCruiseFt(cruiseFromAltitude(sim.altitude as number))
 
   /** Pick a fix as the TOD reference; picking the current pick again returns to the default. */
   const selectReference = (index: number | undefined) => {
@@ -124,7 +144,7 @@ export function useFlightPlanProfile() {
         position && sim.altitude !== undefined
           ? { distanceNm: position.distanceNm, altitudeFt: sim.altitude }
           : undefined,
-      reachedTocNm: rememberedToc.route === plan.routeKey ? rememberedToc.tocNm : undefined,
+      reachedTocNm: rememberedToc.route === plan.tocKey ? rememberedToc.tocNm : undefined,
     })
     reachedTocNm = anchor.reachedTocNm
     const profile = anchor.climbFrom
@@ -177,6 +197,7 @@ export function useFlightPlanProfile() {
                 ? descentSpeedKias(simAircraft.performance, sim.altitude)
                 : undefined,
             approachStartKias: simAircraft?.performance?.descent?.approachStartKias,
+            path: profile.points,
           })
         : undefined,
     }
@@ -189,7 +210,7 @@ export function useFlightPlanProfile() {
   )
 
   // Remember the TOC once cruise is reached (a single write; nothing while climbing).
-  const routeKey = plan?.routeKey
+  const routeKey = plan?.tocKey
   useEffect(() => {
     if (routeKey === undefined || reachedTocNm === undefined) return
     if (rememberedToc.route === routeKey && rememberedToc.tocNm === reachedTocNm) return
@@ -219,11 +240,20 @@ export function useFlightPlanProfile() {
     waypointsOpen,
     setWaypointsOpen,
     selectReference,
+    setCruiseFt,
+    fillCruiseFromSim,
   }
 }
 
 /** What planning needs of a loaded route. */
 type PlannableRoute = Pick<LoadedRoute, 'waypoints' | 'totalNm' | 'cruiseFt'>
+
+/** Identifies a route: for what is saved per route (its TOC, the pilot's cruise altitude). */
+function routeKeyOf(route: Pick<LoadedRoute, 'waypoints' | 'totalNm'>): string {
+  const first = route.waypoints[0]
+  const last = route.waypoints[route.waypoints.length - 1]
+  return `${first?.key}|${last?.key}|${route.totalNm.toFixed(1)}`
+}
 
 /**
  * The planned profile for a route and aircraft (no live data: recomputed only when either
@@ -233,13 +263,17 @@ export function planFlight<R extends PlannableRoute>(
   route: R,
   aircraft: Aircraft | undefined,
   referenceKey: string | undefined,
+  pilotCruiseFt?: number,
 ) {
-  const cruiseFt = route.cruiseFt ?? PROFILE_ASSUMPTIONS.fallbackCruiseFt
+  const cruise = cruiseLevel(route.cruiseFt, pilotCruiseFt)
+  const cruiseFt = cruise.ft
   const first = route.waypoints[0]
   const last = route.waypoints[route.waypoints.length - 1]
   const reference = resolveDescentReference(route.waypoints, referenceKey)
   const endFt = (last?.elevationFt ?? 0) + (last?.runway ? THRESHOLD_HEIGHT_FT : 0)
-  const basis = profileBasis(aircraft, cruiseFt, reference.altitudeFt ?? endFt)
+  const basis = profileBasis(aircraft, cruiseFt)
+  // The final approach at the 3° glide path, as flown.
+  const fafIndex = finalApproachFixIndex(route.waypoints)
   const inputs: ProfileInputs = {
     reference: descentTarget(reference),
     waypoints: route.waypoints,
@@ -248,34 +282,33 @@ export function planFlight<R extends PlannableRoute>(
     cruiseFt,
     climbFtPerNm: basis.climbFtPerNm,
     descentFtPerNm: basis.descentFtPerNm,
+    finalApproach:
+      fafIndex === undefined
+        ? undefined
+        : { fromIndex: fafIndex, ftPerNm: FINAL_APPROACH_FT_PER_NM },
   }
   const profile = computeVerticalProfile(inputs)
   return {
     route,
     /** The plan's inputs, to plan the climb again from the aircraft. */
     inputs,
-    /** Identifies the route, for the TOC remembered on it. */
-    routeKey: `${first?.key}|${last?.key}|${route.totalNm.toFixed(1)}`,
+    /** Identifies the route and cruise altitude, for the TOC remembered on it. */
+    tocKey: `${routeKeyOf(route)}|${cruiseFt}`,
     waypoints: planWaypoints(route.waypoints, profile),
     profile,
     reference,
-    cruiseFt,
-    cruiseFromPlan: route.cruiseFt !== undefined,
+    cruise,
     basis,
   }
 }
 
 /**
- * The climb and descent to and from the cruise altitude: each the aircraft's own when
- * ~/aircraft has figures for it (climb: its climb table; descent: its table, or its descent
- * speed and vertical speed, from cruise to the altitude the descent is planned to), the
- * generic figures otherwise.
+ * The climb to the cruise altitude: the aircraft's own when ~/aircraft has figures for it
+ * (its climb table), the generic one otherwise. The descent is always planned at 3°, the
+ * standard VNAV path (as a GTN / G1000 plans it): the aircraft's descent speed is still
+ * the speed to hold, and the live V/S keeps it on the path in any wind.
  */
-function profileBasis(
-  aircraft: Aircraft | undefined,
-  cruiseFt: number,
-  descentToFt: number,
-): ProfileBasis {
+function profileBasis(aircraft: Aircraft | undefined, cruiseFt: number): ProfileBasis {
   const generic = GENERIC_PROFILE_BASIS
   const perf = aircraft?.performance
   if (!aircraft || !perf) return generic
@@ -286,17 +319,13 @@ function profileBasis(
     perf.climb && climbGradient !== undefined && climbRate !== undefined
       ? { ftPerNm: climbGradient, rateFpm: climbRate, speedKt: perf.climb.speedKias }
       : undefined
-  const descentGradient = descentGradientFtPerNm(perf, cruiseFt, descentToFt)
-  const descentFtPerNm = descentGradient ?? generic.descentFtPerNm
 
   return {
-    aircraftName: ownClimb || descentGradient !== undefined ? aircraft.shortName : undefined,
+    ...generic,
+    aircraftName: ownClimb ? aircraft.shortName : undefined,
     climbFromAircraft: ownClimb !== undefined,
-    descentFromAircraft: descentGradient !== undefined,
     climbFtPerNm: ownClimb?.ftPerNm ?? generic.climbFtPerNm,
     climbSpeedKt: ownClimb?.speedKt ?? generic.climbSpeedKt,
     climbRateFpm: ownClimb?.rateFpm ?? generic.climbRateFpm,
-    descentFtPerNm,
-    descentAngleDeg: angleForGradientDeg(descentFtPerNm),
   }
 }

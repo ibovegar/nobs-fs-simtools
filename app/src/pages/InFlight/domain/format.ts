@@ -30,8 +30,11 @@ export function formatRate(fpm: number): string {
   return formatInteger(Math.round(fpm / 50) * 50)
 }
 
+/** Where altitudes are written as flight levels. */
+export const TRANSITION_ALTITUDE_FT = 18000
+
 /** Altitudes: "FL350" at or above 18,000 ft, otherwise "3,000". */
-export function formatAltitude(ft: number, transitionAltitudeFt = 18000): string {
+export function formatAltitude(ft: number, transitionAltitudeFt = TRANSITION_ALTITUDE_FT): string {
   if (ft >= transitionAltitudeFt) return `FL${String(Math.round(ft / 100)).padStart(3, '0')}`
   return formatInteger(ft)
 }

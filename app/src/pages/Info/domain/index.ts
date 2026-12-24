@@ -5,13 +5,18 @@ export { type AirportDistances, airportDistances, slantRangeNm } from './airport
 export {
   type AirportCandidate,
   type AirportSuggestion,
+  type AirportSuggestionGroup,
   airportLabel,
   airportQuery,
+  airportSuggestionGroups,
   airportSuggestions,
   distanceNm,
   isIdentQuery,
+  MAX_RECENT,
   MAX_SUGGESTIONS,
+  rememberRecent,
   searchText,
+  suggestionCount,
   suggestionsStatus,
 } from './airportSearch'
 export {
@@ -29,7 +34,55 @@ export {
   planAirportKey,
   planRunwayName,
 } from './flightPlanAirport'
-export { INHG_PER_HPA, type PressureReadouts, pressureReadouts } from './pressure'
+export {
+  type ApproachKind,
+  aroundAircraft,
+  autoRangeNm,
+  type CompassPoint,
+  type CompassProjection,
+  type CompassSegment,
+  clipToCircle,
+  LARGEST_MENU_RANGE,
+  planRangeNm,
+  type RangeChoice,
+  type RangeMenu,
+  type RangeNm,
+  type RangeOption,
+  type RangeRing,
+  type RunwayApproachShape,
+  rangeChoice,
+  rangeLabelDeg,
+  rangeMenu,
+  rangeRing,
+  runwayApproach,
+  thresholdOf,
+} from './ilsApproach'
+export {
+  type IlsInput,
+  type IlsRunwayInput,
+  ilsEndNamed,
+  ilsFrequencyByEnd,
+  type LandingEnd,
+  landingRunwayEnd,
+  sameRunwayEnd,
+} from './ilsFrequencies'
+export {
+  nextFixNm,
+  type PlanFix,
+  type PlanRouteShape,
+  planFixes,
+  planRoute,
+} from './planOverlay'
+export {
+  type AirportQnh,
+  aircraftPressureCard,
+  airportQnh,
+  INHG_PER_HPA,
+  metarPressureHpa,
+  type PressureCardView,
+  type PressureReadouts,
+  pressureReadouts,
+} from './pressure'
 export {
   type AircraftFix,
   type ApproachLine,
@@ -45,10 +98,15 @@ export {
   type RingMarker,
 } from './ringMarkers'
 export {
+  ILS_ROOM_PX,
   type RunwayEndLabel,
+  type RunwayIlsLabel,
   type RunwayInput,
   type RunwayShape,
   runwayDiagram,
+  runwayDiagramProjection,
+  runwayEndNames,
+  runwayIlsLabels,
 } from './runwayDiagram'
 export {
   type HelpTable,
@@ -57,6 +115,7 @@ export {
   speedReadoutRows,
 } from './speedReadouts'
 export {
+  type AircraftRangeOptions,
   type AirportViewOptions,
   airportWindView,
   bearingText,
@@ -64,6 +123,7 @@ export {
   COMPASS_RING_R,
   compassLabel,
   compassPoint,
+  type FlightPlanView,
   type MetarState,
   type MetarWind,
   metarKnots,
@@ -72,6 +132,7 @@ export {
   type WindView,
   windStrength,
   windView,
+  withAircraftRange,
 } from './wind'
 export {
   angleApart,

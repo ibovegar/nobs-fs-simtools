@@ -1,2 +1,2 @@
-export { ResetButton } from './ResetButton'
+export { SimbriefCard } from './SimbriefCard'
 export { ThemeSwatch } from './ThemeSwatch'

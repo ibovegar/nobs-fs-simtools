@@ -593,6 +593,14 @@ export function buildRoute(
 }
 
 /**
+ * The plan goes somewhere: it has a destination. MSFS often puts just the airport you start
+ * at into its flight plan (a departure, no destination): that's no plan to fly.
+ */
+export function hasDestination(plan: Pick<PlanRoute, 'destinationAirport'> | null): boolean {
+  return !!plan?.destinationAirport?.ident
+}
+
+/**
  * Whether two reads of the sim's flight plan describe the same route (airports, runways,
  * procedures, enroute fixes, cruise altitude), so a loaded route can be reused.
  */
@@ -616,7 +624,11 @@ const runwayLabel = (r: RouteRunwayId) =>
   r.number ? `${normaliseRunwayNumber(r.number)}${r.designator}` : ''
 
 /** 'ENGM 01L → ENBR 17' and 'ALPHA1A · DELTA1B · ILS 17', for headings. */
-export function describeRoute(plan: PlanRoute): { title: string; procedures: string } {
+export function describeRoute(
+  plan: PlanRoute,
+  /** A plan from SimBrief says so in its title. */
+  source: 'sim' | 'simbrief' = 'sim',
+): { title: string; procedures: string } {
   const end = (icao: RouteIcao, runway: RouteRunwayId) =>
     [icao.ident, runwayLabel(runway)].filter(Boolean).join(' ') || '—'
   const a = plan.approach
@@ -625,7 +637,7 @@ export function describeRoute(plan: PlanRoute): { title: string; procedures: str
     ? `${approachName} ${runwayLabel(a.runway)}${a.suffix ? `-${a.suffix}` : ''}`.trim()
     : ''
   return {
-    title: `${end(plan.departureAirport, plan.departureRunway)} → ${end(plan.destinationAirport, plan.destinationRunway)}`,
+    title: `${end(plan.departureAirport, plan.departureRunway)} → ${end(plan.destinationAirport, plan.destinationRunway)}${source === 'simbrief' ? ' · SimBrief' : ''}`,
     procedures: [plan.departure, plan.arrival, approach].filter(Boolean).join(' · '),
   }
 }

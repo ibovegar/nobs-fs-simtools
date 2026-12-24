@@ -3,10 +3,13 @@ import {
   type AirportCandidate,
   airportLabel,
   airportQuery,
+  airportSuggestionGroups,
   airportSuggestions,
   distanceNm,
   isIdentQuery,
+  rememberRecent,
   searchText,
+  suggestionCount,
   suggestionsStatus,
 } from './airportSearch'
 
@@ -42,13 +45,6 @@ describe('airportSuggestions', () => {
     expect(s.map((a) => a.ident)).toEqual(['ENBR'])
   })
 
-  it('offers the last airport first while nothing is typed', () => {
-    const s = airportSuggestions('', [ENGM, ENKJ], [], HERE, ENBR)
-    expect(s.map((a) => a.ident)).toEqual(['ENBR', 'ENKJ', 'ENGM'])
-    // Typing: it competes like any other airport.
-    expect(airportSuggestions('OSLO', [ENGM], [], HERE, ENBR).map((a) => a.ident)).toEqual(['ENGM'])
-  })
-
   it('gives the longest runway when the sim told it', () => {
     const s = airportSuggestions('', [{ ...ENGM, longestRunwayM: 3600 }, ENKJ], [], HERE)
     expect(s.map((a) => [a.ident, a.runwayText])).toEqual([
@@ -59,6 +55,55 @@ describe('airportSuggestions', () => {
 
   it('has no distances without the aircraft position', () => {
     expect(airportSuggestions('', [ENGM], [], undefined)[0]?.distanceText).toBeUndefined()
+  })
+})
+
+describe('airportSuggestionGroups', () => {
+  const idents = (groups: ReturnType<typeof airportSuggestionGroups>) =>
+    groups.map((g) => [g.title, g.suggestions.map((s) => s.ident)])
+
+  it('offers the most recent airports first, then always all the closest', () => {
+    const groups = airportSuggestionGroups('', [ENGM, ENKJ], [], HERE, [ENBR, ENGM])
+    expect(idents(groups)).toEqual([
+      ['Most recent', ['ENBR', 'ENGM']],
+      ['Closest', ['ENKJ', 'ENGM']],
+    ])
+  })
+
+  it('leaves out an empty group', () => {
+    expect(idents(airportSuggestionGroups('', [ENKJ], [], HERE, []))).toEqual([
+      ['Closest', ['ENKJ']],
+    ])
+    expect(airportSuggestionGroups('', [], [], HERE, [])).toEqual([])
+  })
+
+  it('lists matches without a title while typing, recent airports among them', () => {
+    const groups = airportSuggestionGroups('BERG', [ENGM], [], HERE, [ENBR])
+    expect(idents(groups)).toEqual([[undefined, ['ENBR']]])
+    expect(suggestionCount(groups)).toBe(1)
+    expect(airportSuggestionGroups('XYZ', [ENGM], [], HERE, [ENBR])).toEqual([])
+  })
+})
+
+describe('rememberRecent', () => {
+  it('puts a pick first, once, and keeps the latest four', () => {
+    expect(rememberRecent([ENGM, ENKJ, ENVA], ENKJ).map((a) => a.ident)).toEqual([
+      'ENKJ',
+      'ENGM',
+      'ENVA',
+    ])
+    const ENZV: AirportCandidate = {
+      ident: 'ENZV',
+      name: 'Stavanger Sola',
+      lat: 58.877,
+      lon: 5.638,
+    }
+    expect(rememberRecent([ENGM, ENKJ, ENVA, ENZV], ENBR).map((a) => a.ident)).toEqual([
+      'ENBR',
+      'ENGM',
+      'ENKJ',
+      'ENVA',
+    ])
   })
 })
 

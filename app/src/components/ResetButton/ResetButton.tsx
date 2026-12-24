@@ -1,6 +1,6 @@
 import { IconButton } from '@nobs/ui'
-import { ResetCircleOutlined } from '~/pages/Settings/resetIcon'
 import styles from './ResetButton.module.css'
+import { ResetCircleOutlined } from './resetIcon'
 
 interface ResetButtonProps {
   /** What it resets, for the accessible name: "UI scale" → "Reset UI scale". */

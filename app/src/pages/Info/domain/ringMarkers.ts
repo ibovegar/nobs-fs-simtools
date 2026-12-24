@@ -50,6 +50,8 @@ export interface ApproachLine {
   y2: number
   /** Green for the end into the wind, yellow for the flight plan's. */
   kind: 'best' | 'planned'
+  /** Where it leaves the compass, degrees as drawn (0 up): compass labels there give way. */
+  exitDeg: number
 }
 
 /** Closer than this the bearing means nothing (the aircraft is at the airport): no marker. */
@@ -130,13 +132,15 @@ export function aircraftMarker(
 
 /**
  * The extended centrelines of the ends to land on (into the wind; without one, the flight
- * plan's): from `gapPx` past the threshold, outward along the runway, to `ringR` from the
- * centre. None for an end whose start is already outside the ring.
+ * plan's): from `gapPx` past the threshold, outward along the runway, to `endR` from the
+ * centre (past the ring, so they show clearly). None for an end whose start is already
+ * outside the ring.
  */
 export function approachLines(
   runways: readonly RunwayShape[],
   gapPx: number,
   ringR: number,
+  endR = ringR,
 ): ApproachLine[] {
   // Each runway's two ends, with the far end to point away from (no flatMap in the sim).
   const ends: {
@@ -163,14 +167,18 @@ export function approachLines(
     const length = Math.hypot(e.x - e.ox, e.y - e.oy) || 1
     const ux = (e.x - e.ox) / length
     const uy = (e.y - e.oy) / length
-    const sx = e.x + ux * gapPx
-    const sy = e.y + uy * gapPx
-    // How far along u the start is from the ring: |s + t·u| = ringR.
+    // Past the end's label (with an ILS, a two-line block).
+    const gap = Math.max(gapPx, e.label.clearPx + 4)
+    const sx = e.x + ux * gap
+    const sy = e.y + uy * gap
+    // Only from inside the ring; out to endR: |s + t·u| = endR.
+    if (sx * sx + sy * sy >= ringR * ringR) continue
     const along = sx * ux + sy * uy
-    const inside = ringR * ringR - (sx * sx + sy * sy)
-    if (inside <= 0) continue
-    const t = -along + Math.sqrt(along * along + inside)
-    lines.push({ key: e.key, x1: sx, y1: sy, x2: sx + ux * t, y2: sy + uy * t, kind })
+    const t = -along + Math.sqrt(along * along + endR * endR - (sx * sx + sy * sy))
+    const x2 = sx + ux * t
+    const y2 = sy + uy * t
+    const exitDeg = ((Math.atan2(x2, -y2) * 180) / Math.PI + 360) % 360
+    lines.push({ key: e.key, x1: sx, y1: sy, x2, y2, kind, exitDeg })
   }
   return lines
 }

@@ -1,8 +1,9 @@
 // What the side view's tooltip says about a fix: its exact charted limits from the sim, and
 // how far (and how long) to go. Pure and unit-tested.
+
+import type { AltitudeConstraint, SpeedConstraint } from '~/flightPlan/domain'
 import { formatAltitude, formatDistance, formatDuration } from './format'
 import { type ChartWaypoint, chartLabel } from './profileChart'
-import type { AltitudeConstraint, SpeedConstraint } from './route'
 import { viaLabel } from './waypointTable'
 
 /** Below this groundspeed there's no meaningful time to the fix. */

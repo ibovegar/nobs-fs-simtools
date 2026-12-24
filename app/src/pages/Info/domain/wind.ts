@@ -3,6 +3,26 @@
 // at the arrow, and the other one (airport or aircraft) on the ring. Every bearing is true
 // (the sim's wind and METARs are true). Pure.
 
+import { greatCircleNm } from '~/flightPlan/domain'
+import {
+  aroundAircraft,
+  autoRangeNm,
+  LARGEST_MENU_RANGE,
+  planRangeNm,
+  type RangeChoice,
+  type RangeRing,
+  type RunwayApproachShape,
+  rangeRing,
+  runwayApproach,
+  thresholdOf,
+} from './ilsApproach'
+import {
+  type IlsRunwayInput,
+  ilsFrequencyByEnd,
+  type LandingEnd,
+  sameRunwayEnd,
+} from './ilsFrequencies'
+import { nextFixNm, type PlanFix, type PlanRouteShape, planRoute } from './planOverlay'
 import {
   type AircraftFix,
   type ApproachLine,
@@ -12,7 +32,7 @@ import {
   type MarkedAirport,
   type RingMarker,
 } from './ringMarkers'
-import { type RunwayInput, type RunwayShape, runwayDiagram } from './runwayDiagram'
+import { type RunwayShape, runwayDiagram, runwayDiagramProjection } from './runwayDiagram'
 
 export { bearingText }
 
@@ -20,13 +40,15 @@ export { bearingText }
 export const CALM_KT = 1
 
 /** The runway diagram's radius in the graphic (px, unscaled): most of the compass ring. */
-export const RUNWAY_DIAGRAM_R = 79
+export const RUNWAY_DIAGRAM_R = 86
 
 /** The compass ring's radius in the graphic (px, unscaled). */
-export const COMPASS_RING_R = 110
+export const COMPASS_RING_R = 120
 
 /** A runway's extended centreline starts this far past its threshold: clear of its number. */
 const APPROACH_GAP_PX = 24
+/** The extended centrelines run this far past the ring, px: they show clearly. */
+const APPROACH_PAST_RING_PX = 32
 
 /** The wind's figures, at the arrow's tail (or under the compass without an arrow). */
 export interface WindText {
@@ -60,6 +82,23 @@ export interface WindView {
   marker: RingMarker | undefined
   /** The extended centrelines of the runway ends to land on, out to the ring. */
   approaches: readonly ApproachLine[]
+  /**
+   * The aircraft's view: the ring as a range ring around the aircraft, everything below
+   * drawn to its scale; none when nothing is near enough to draw (then not to scale).
+   */
+  rangeRing?: RangeRing | undefined
+  /** The aircraft's view: the picked airport's landing runway and its approach. */
+  approach?: RunwayApproachShape | undefined
+  /** With the flight plan shown: its legs and fixes. */
+  planRoute?: PlanRouteShape | undefined
+  /** With the flight plan shown: its destination runway's ILS (when not `approach` itself). */
+  planIls?: RunwayApproachShape | undefined
+}
+
+/** The flight plan to show in the graphic: its fixes, and its destination runway's ILS. */
+export interface FlightPlanView {
+  fixes: readonly PlanFix[]
+  ils: LandingEnd | undefined
 }
 
 /** The wind is drawn at full strength from this speed on. */
@@ -116,6 +155,8 @@ export interface MetarWind {
   /** -1 not given, 0 knots, 1 metres per second, 2 km/h. */
   windSpeedUnits: number
   vrb: boolean
+  /** The raw METAR text (its pressure group: Q1013 / A2992). */
+  metarString?: string
 }
 
 /** An airport's METAR as the wind card follows it. */
@@ -138,6 +179,8 @@ export interface AirportViewOptions {
   aircraft?: AircraftFix
   /** The aircraft's heading at the top, as the runways look from the cockpit (else north up). */
   headingUp?: boolean
+  /** The flight plan, when shown: drawn at the runways' scale. */
+  plan?: FlightPlanView | undefined
 }
 
 /**
@@ -147,24 +190,50 @@ export interface AirportViewOptions {
  */
 export function airportWindView(
   state: MetarState,
-  runways: readonly RunwayInput[] = [],
+  /** With their ILS / localizers: each frequency is written at its runway end. */
+  runways: readonly IlsRunwayInput[] = [],
   /** The flight plan's runway end at this airport ('19R'). */
   plannedRunway?: string,
   options: AirportViewOptions = {},
 ): WindView {
-  const { airport = null, aircraft, headingUp = false } = options
+  const { airport = null, aircraft, headingUp = false, plan } = options
   const heading = aircraft && known(aircraft.headingDeg) ? aircraft.headingDeg : undefined
   // As on a chart, north up; or heading up, as seen from the aircraft.
   const upDeg = headingUp && heading !== undefined ? heading : 0
+  const ilsByEnd = ilsFrequencyByEnd(runways)
   const diagram = (wind?: { fromDeg: number; kt: number }) => {
-    const shapes = runwayDiagram(runways, RUNWAY_DIAGRAM_R, wind, plannedRunway, upDeg)
-    return { runways: shapes, approaches: approachLines(shapes, APPROACH_GAP_PX, COMPASS_RING_R) }
+    const shapes = runwayDiagram(runways, RUNWAY_DIAGRAM_R, wind, plannedRunway, upDeg, ilsByEnd)
+    return {
+      runways: shapes,
+      approaches: approachLines(
+        shapes,
+        APPROACH_GAP_PX,
+        COMPASS_RING_R,
+        COMPASS_RING_R + APPROACH_PAST_RING_PX,
+      ),
+    }
+  }
+  // The flight plan at the runways' scale: its legs run out to the ring; the destination's
+  // ILS course (its runway is drawn already).
+  const project = plan && runwayDiagramProjection(runways, RUNWAY_DIAGRAM_R, upDeg, ilsByEnd)
+  const planIls = plan?.ils
+  const planIlsHere =
+    planIls &&
+    runways.some(
+      (r) => r.latitude === planIls.runway.latitude && r.longitude === planIls.runway.longitude,
+    )
+  const planLayer = project && {
+    planRoute: planRoute(plan.fixes, project, COMPASS_RING_R),
+    planIls: planIlsHere
+      ? { ...runwayApproach(project, planIls, COMPASS_RING_R, true), runway: undefined }
+      : undefined,
   }
   const still = {
     center: 'airport' as const,
     headingDeg: undefined,
     upDeg,
     marker: aircraft ? aircraftMarker(aircraft, airport) : undefined,
+    ...planLayer,
     ...diagram(),
     arrowDeg: undefined,
     strength: undefined,
@@ -189,6 +258,61 @@ export function airportWindView(
     strength: windStrength(kt),
     windText: { direction: bearingText(direction), speed },
     ...diagram({ fromDeg: direction, kt }),
+  }
+}
+
+/** Fix names are written up to this range (nm); farther out the route is a line with dots. */
+const FIX_NAMES_MAX_RANGE = 40
+
+export interface AircraftRangeOptions {
+  aircraft: AircraftFix
+  /** The picked airport's runway end to land on. */
+  landing: LandingEnd | undefined
+  range: RangeChoice
+  /** The flight plan, when shown. */
+  plan?: FlightPlanView | undefined
+}
+
+/**
+ * The aircraft's view on a range ring (Auto: the smallest range that holds the picked
+ * airport's runway, else the next fix of the flight plan, else 320 nm; Whole plan: out to
+ * its farthest fix): the landing runway and its approach with the airport's label beside it (its ring
+ * marker then left out), and with the flight plan shown, its legs, fixes and destination
+ * ILS. Without anything near enough on Auto, the view as it was.
+ */
+export function withAircraftRange(view: WindView, options: AircraftRangeOptions): WindView {
+  const { aircraft, landing, range, plan } = options
+  if (!known(aircraft.lat) || !known(aircraft.lon)) return view
+  const at = { lat: aircraft.lat, lon: aircraft.lon }
+  const fixes = plan?.fixes ?? []
+  const auto = () =>
+    autoRangeNm(
+      landing && greatCircleNm(at, thresholdOf(landing)),
+      fixes.length > 0 ? nextFixNm(fixes, at, aircraft.headingDeg) : undefined,
+    ) ?? (fixes.length > 0 ? LARGEST_MENU_RANGE : undefined)
+  // The whole flight plan: out to its farthest fix (Auto without a plan).
+  const wholePlan = () =>
+    fixes.length > 0 ? planRangeNm(Math.max(...fixes.map((f) => greatCircleNm(at, f)))) : auto()
+  const rangeNm = range === 'auto' ? auto() : range === 'plan' ? wholePlan() : range
+  if (rangeNm === undefined || (!landing && fixes.length === 0)) return view
+
+  const project = aroundAircraft(at, COMPASS_RING_R / rangeNm, view.upDeg)
+  const landingIsPlan = sameRunwayEnd(landing, plan?.ils)
+  const lines = view.marker?.lines ?? []
+  const approach = landing && runwayApproach(project, landing, COMPASS_RING_R, landingIsPlan, lines)
+  const planIls =
+    plan?.ils && !landingIsPlan
+      ? runwayApproach(project, plan.ils, COMPASS_RING_R, true)
+      : undefined
+  return {
+    ...view,
+    marker: approach?.inRange ? undefined : view.marker,
+    rangeRing: rangeRing(rangeNm),
+    approach,
+    planRoute: plan
+      ? planRoute(fixes, project, COMPASS_RING_R, rangeNm <= FIX_NAMES_MAX_RANGE)
+      : undefined,
+    planIls,
   }
 }
 

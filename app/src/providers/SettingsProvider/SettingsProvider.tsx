@@ -19,6 +19,11 @@ export interface SimToolsSettings {
    * false = dragging down scrolls down (scrollbar style).
    */
   naturalScroll: boolean
+  /**
+   * The pilot's SimBrief Pilot ID (digits; '' none): their latest SimBrief plan is used when
+   * the sim has no flight plan.
+   */
+  simbriefPilotId: string
 }
 
 // VR is the primary target, so default to the big, laser-friendly controls.
@@ -28,6 +33,7 @@ export const DEFAULT_SETTINGS: SimToolsSettings = {
   textScale: 100,
   activePage: 'notes',
   naturalScroll: true,
+  simbriefPilotId: '',
 }
 
 interface SettingsContextValue {

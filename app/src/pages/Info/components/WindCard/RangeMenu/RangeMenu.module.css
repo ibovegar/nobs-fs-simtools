@@ -1,0 +1,6 @@
+/* Over the graph's top-left corner (its canvas is empty there), opposite Heading up. */
+.button {
+  position: absolute;
+  top: 0;
+  left: 0;
+}

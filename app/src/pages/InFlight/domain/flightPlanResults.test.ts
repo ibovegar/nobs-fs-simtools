@@ -84,6 +84,15 @@ describe('flightPlanResults', () => {
     expect(flightPlanResults(on, 1500, undefined, noSpeed).secondary[1].aside).toBeUndefined()
   })
 
+  it('on the descent: says how long to hold a level stretch', () => {
+    const on = progress({ status: 'on-path' })
+    const level = { speedKias: 140, rateFpm: 0, level: { altitudeFt: 4000, forNm: 8 } }
+    expect(flightPlanResults(on, 1500, undefined, level).secondary[1]).toMatchObject({
+      value: '0',
+      caption: 'Level at 4,000 for 8.0 nm',
+    })
+  })
+
   it('on the descent: cues a slowdown, and warns when too high', () => {
     const on = progress({ status: 'on-path' })
     const soon = { speedKias: 140, rateFpm: 750, slowdown: { kt: 120, inNm: 3 } }
@@ -121,5 +130,10 @@ describe('planningText', () => {
     expect(planningText(GENERIC_PROFILE_BASIS)).toContain('(generic)')
     const own = { ...GENERIC_PROFILE_BASIS, aircraftName: 'TBM 930', climbFromAircraft: true }
     expect(planningText(own)).toContain("(the TBM 930's)")
+  })
+
+  it('always plans the descent at 3°', () => {
+    const own = { ...GENERIC_PROFILE_BASIS, aircraftName: 'TBM 930', climbFromAircraft: true }
+    expect(planningText(own)).toContain('a 3° descent (the standard VNAV path)')
   })
 })

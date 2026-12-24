@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import type { RoutePhase, RouteWaypoint } from '~/flightPlan/domain'
 import type { DescentReference } from './descentReference'
-import type { RoutePhase, RouteWaypoint } from './route'
 import type { PlannedWaypoint, VerticalProfile } from './verticalProfile'
 import { missingRouteNote, referenceNote, waypointRows, waypointSummary } from './waypointTable'
 

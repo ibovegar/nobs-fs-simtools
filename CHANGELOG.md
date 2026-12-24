@@ -6,6 +6,51 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-24
+
+### Added
+
+- **SimBrief**: set your SimBrief Pilot ID in Settings, and when the sim has no flight plan,
+  SimTools uses your latest SimBrief plan (In flight's flight plan; on Info › Airport, Show FP
+  and the airport field, which follows its departure and then its destination).
+- **Info › Airport**: ILS and localizer frequencies in the wind graphic, written at each runway
+  end.
+- **Info › Airport**: around the aircraft, the picked airport's landing runway drawn to scale
+  (with its ILS course, or its extended centreline without one, the airport's name, course and
+  distance beside it) on a range ring with a faint ring halfway. The range is Auto (zooming in
+  as you near), 5 to 320 nm, or Whole plan (the entire flight plan in view); the aircraft symbol
+  grows and shrinks with it.
+  Out of range, the airport's marker on the ring shows the way.
+- **Info › Airport**: a Show FP switch draws the flight plan in the wind graphic, around the
+  aircraft and around the airport: its legs and fixes, and the destination runway's ILS course
+  in pink. Other ILS courses are grey.
+- **Info › Airport**: the picked airport's QNH (hPa and inHg, from its METAR) beside the GPS and
+  DME distances.
+- **Info › Airport**: the airport list offers your most recent airports first, then the closest
+  ones. While it's open the graphic steps aside, and the keyboard can be hidden to see the whole
+  list (the button beside the field brings it back).
+- **In flight › Flight plan**: change the cruise altitude when ATC or the weather gives you
+  another level (or fill it from the aircraft's altitude); the profile, TOC and TOD follow it.
+
+### Changed
+
+- **In flight › Flight plan**: when the approach's first fix is "at or above" an altitude, the
+  descent stays one straight line to the runway, crossing it higher, instead of levelling off at
+  it (the TOD comes later).
+- **In flight › Flight plan**: the descent is planned as flown for real: a continuous descent
+  (CDO) that levels only for the last 2 nm before joining the glide path, at the final approach
+  fix, instead of long level stretches; and the final approach at the 3° glide path.
+- **In flight › Flight plan**: the descent is always planned at 3°, the standard VNAV path, so
+  the TOD matches a GTN 750 / G1000 (it was the aircraft's own angle, e.g. 2.6° in the Caravan).
+  The aircraft's descent speed is still the speed to hold.
+- **Info › Airport**: a bigger wind graphic; the card fills the panel's height and the graphic
+  grows with it.
+
+### Fixed
+
+- **In flight › Flight plan**: the descent V/S follows the drawn path: 0 over a level stretch
+  (with "Level at 4,000 for 8 nm"), instead of a steady descent that took you below the path.
+
 ## [0.16.2] - 2026-12-13
 
 ### Changed

@@ -6,6 +6,7 @@ import {
   describeRoute,
   findRunwayEnd,
   fixesToLoad,
+  hasDestination,
   isSamePlan,
   legFixIcao,
   type PlanAirport,
@@ -343,5 +344,14 @@ describe('isSamePlan', () => {
     expect(
       isSamePlan(plan, { ...plan, cruiseAltitude: { altitude: 330, isFlightLevel: true } }),
     ).toBe(false)
+  })
+})
+
+describe('hasDestination', () => {
+  it('needs a destination airport: the start airport alone is no plan', () => {
+    const icao = (ident: string) => ({ type: 'A', region: '', airport: '', ident })
+    expect(hasDestination({ destinationAirport: icao('ENBR') })).toBe(true)
+    expect(hasDestination({ destinationAirport: icao('') })).toBe(false)
+    expect(hasDestination(null)).toBe(false)
   })
 })

@@ -2,8 +2,8 @@
 // flight, distance and time to TOC / TOD, and how far above or below the descent path it
 // is. Pure and unit-tested.
 
+import { alongTrack, greatCircleNm, type LatLon } from '~/flightPlan/domain'
 import { MIN_GROUNDSPEED_KT } from './descentMath'
-import { alongTrack, greatCircleNm, type LatLon } from './geo'
 import { altitudeAt, type VerticalProfile } from './verticalProfile'
 
 export interface RoutePosition {

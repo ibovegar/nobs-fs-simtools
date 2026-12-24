@@ -1,4 +1,4 @@
-import { pressureReadouts } from '~/pages/Info/domain'
+import { aircraftPressureCard } from '~/pages/Info/domain'
 import { useSimVars } from '~/sim'
 
 const PRESSURE_SIM_VARS = {
@@ -11,5 +11,5 @@ const PRESSURE_SIM_VARS = {
  */
 export function usePressure() {
   const sim = useSimVars(PRESSURE_SIM_VARS, 0.5)
-  return pressureReadouts(sim.seaLevelHpa)
+  return aircraftPressureCard(sim.seaLevelHpa)
 }

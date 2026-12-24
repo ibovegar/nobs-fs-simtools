@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react'
 import {
   type AirportCandidate,
   airportQuery,
-  airportSuggestions,
+  airportSuggestionGroups,
   isIdentQuery,
+  suggestionCount,
   suggestionsStatus,
 } from '~/pages/Info/domain'
 import { useSim } from '~/providers'
@@ -41,10 +42,14 @@ async function loadCandidates(
 /**
  * The suggestions under the wind card's airport field while it's open: the airports near
  * the aircraft (searched once when it opens; the position is read then, not polled), and
- * while a code is typed, the sim's search by code; the last airport picked comes first.
+ * while a code is typed, the sim's search by code; the airports picked lately come first.
  * Nothing runs while it's closed.
  */
-export function useAirportSearch(open: boolean, query: string, last: AirportCandidate | null) {
+export function useAirportSearch(
+  open: boolean,
+  query: string,
+  recent: readonly AirportCandidate[],
+) {
   const session = useNavData()
   const { bridge } = useSim()
   const [from, setFrom] = useState<{ lat: number; lon: number }>()
@@ -101,9 +106,10 @@ export function useAirportSearch(open: boolean, query: string, last: AirportCand
 
   const hits = identHits.query === identQuery ? identHits.airports : []
   const searching = identQuery !== '' && identHits.query !== identQuery
-  const suggestions = airportSuggestions(q, nearby.airports, hits, from, last ?? undefined)
-  const loading = session === undefined || nearby.loading || (searching && suggestions.length === 0)
-  const status = suggestionsStatus(suggestions.length, loading, q, session !== null)
+  const groups = airportSuggestionGroups(q, nearby.airports, hits, from, recent)
+  const count = suggestionCount(groups)
+  const loading = session === undefined || nearby.loading || (searching && count === 0)
+  const status = suggestionsStatus(count, loading, q, session !== null)
 
-  return { suggestions, status }
+  return { groups, status }
 }

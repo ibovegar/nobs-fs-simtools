@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { hasDestination, latestSimbriefPlan, type PlanRoute } from '~/flightPlan'
 import {
   type AirportCandidate,
   flightPlanAirportNow,
@@ -6,7 +7,8 @@ import {
   planAirportKey,
   planRunwayName,
 } from '~/pages/Info/domain'
-import { type NavFlightPlanRoute, useNavData, useSimVars } from '~/sim'
+import { useSettings } from '~/providers'
+import { useNavData, useSimVars } from '~/sim'
 import { usePersistentState } from '~/storage'
 
 const POSITION_SIM_VARS = {
@@ -22,9 +24,9 @@ interface PlanAirports {
 }
 
 /** The flight plan's two airports and their runways. */
-function planAirports(route: NavFlightPlanRoute | null): PlanAirports | undefined {
+function planAirports(route: PlanRoute | null): PlanAirports | undefined {
   if (!route) return undefined
-  const airport = (ident: string | undefined, runway: NavFlightPlanRoute['departureRunway']) =>
+  const airport = (ident: string | undefined, runway: PlanRoute['departureRunway']) =>
     ident ? { ident, runway: planRunwayName(runway) } : undefined
   return {
     departure: airport(route.departureAirport?.ident, route.departureRunway),
@@ -33,13 +35,15 @@ function planAirports(route: NavFlightPlanRoute | null): PlanAirports | undefine
 }
 
 /**
- * Follows the sim's flight plan on the wind card: its departure airport and runway while
+ * Follows the flight plan on the wind card (the sim's, else the pilot's SimBrief plan): its departure airport and runway while
  * the aircraft is there, then its destination and runway once it's 10 nm away. Each change
  * is shown once (`show`), so the pilot's own pick in between stays, also after reopening.
  * The aircraft's position is read every 5 s, only while there is a flight plan.
  */
 export function useFlightPlanAirport(show: (airport: AirportCandidate) => void) {
   const session = useNavData()
+  // Without a plan in the sim: the pilot's SimBrief plan (one shared fetch a session).
+  const pilotId = useSettings().settings.simbriefPilotId
   const [plan, setPlan] = useState<PlanAirports>()
   const [summaries, setSummaries] = useState<Record<string, AirportCandidate>>({})
   const [shown, setShown] = usePersistentState('info.wind.planAirport.v1', '', { debounceMs: 0 })
@@ -47,8 +51,16 @@ export function useFlightPlanAirport(show: (airport: AirportCandidate) => void) 
   useEffect(() => {
     if (!session) return
     let current = true
-    const take = (route: NavFlightPlanRoute | null) => {
-      if (current) setPlan(planAirports(route))
+    const take = (route: PlanRoute | null) => {
+      if (!current) return
+      // A plan without a destination (just the airport you start at) is no plan: SimBrief's.
+      if (hasDestination(route) || !pilotId) {
+        setPlan(planAirports(route))
+        return
+      }
+      void latestSimbriefPlan(pilotId).then((result) => {
+        if (current) setPlan(planAirports(result.ok ? result.plan : null))
+      })
     }
     void session.getFlightPlan().then(take)
     const unsubscribe = session.onFlightPlanChanged(take)
@@ -56,7 +68,7 @@ export function useFlightPlanAirport(show: (airport: AirportCandidate) => void) 
       current = false
       unsubscribe()
     }
-  }, [session])
+  }, [session, pilotId])
 
   // The plan's airports' names and positions (cheap loads, kept by the sim connection).
   const departureIdent = plan?.departure?.ident

@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
+import type { AltitudeConstraint, RoutePhase } from '~/flightPlan/domain'
 import {
   canBeDescentReference,
   descentTarget,
+  finalApproachFixIndex,
   referenceAltitudeFt,
   resolveDescentReference,
 } from './descentReference'
-import type { AltitudeConstraint, RoutePhase } from './route'
 
 const wp = (key: string, phase: RoutePhase, altitude?: AltitudeConstraint, runway?: string) => ({
   key,
@@ -24,6 +25,22 @@ const route = [
   wp('RWY-ARR', 'approach', undefined, '09'),
 ]
 
+describe('finalApproachFixIndex', () => {
+  it('is the last approach fix with an altitude before the runway', () => {
+    expect(finalApproachFixIndex(route)).toBe(5)
+    const r = [...route]
+    r[5] = wp('FAF', 'approach')
+    expect(finalApproachFixIndex(r)).toBe(4)
+  })
+
+  it('needs an approach to the runway', () => {
+    expect(finalApproachFixIndex(route.slice(0, 4))).toBeUndefined()
+    expect(
+      finalApproachFixIndex([route[0], route[2], route[6]].filter((w) => w !== undefined)),
+    ).toBeUndefined()
+  })
+})
+
 describe('referenceAltitudeFt', () => {
   it('takes the top of a window, else the floor', () => {
     expect(referenceAltitudeFt({ kind: 'at', lowerFt: 3000, upperFt: 3000 })).toBe(3000)
@@ -41,6 +58,16 @@ describe('resolveDescentReference', () => {
       source: 'default',
       altitudeFt: 4000,
     })
+  })
+
+  it("crosses a default fix's floor or higher, on the straight descent", () => {
+    const r = [...route]
+    r[4] = wp('IAF', 'approach', { kind: 'atOrAbove', lowerFt: 4000 })
+    const ref = resolveDescentReference(r, undefined)
+    expect(ref).toEqual({ index: 4, source: 'default', altitudeFt: 4000, orHigher: true })
+    expect(descentTarget(ref)).toMatchObject({ altitudeFt: 4000, orHigher: true })
+    // A picked fix is crossed at its altitude.
+    expect(resolveDescentReference(r, 'IAF').orHigher).toBeUndefined()
   })
 
   it('skips approach fixes without an altitude', () => {
@@ -103,11 +130,13 @@ describe('descentTarget', () => {
       index: 4,
       altitudeFt: 4000,
       overridesEarlierLimits: false,
+      orHigher: false,
     })
     expect(descentTarget({ index: 4, source: 'selected', altitudeFt: 4000 })).toEqual({
       index: 4,
       altitudeFt: 4000,
       overridesEarlierLimits: true,
+      orHigher: false,
     })
     expect(descentTarget({ index: 6, source: 'runway' })).toBeUndefined()
   })
